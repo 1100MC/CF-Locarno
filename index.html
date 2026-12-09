@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CF Locarno">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>CrossFit Locarno – App membri</title>
+<meta name="claude:search" content="Web app per i membri di un box CrossFit: calendario delle classi con prenotazione e lista d'attesa, WOD del giorno, classifica giornaliera RX e Scaled, record personali di sollevamento con grafici, abbonamenti e pannello coach. Tema scuro con accenti rossi, pensata per smartphone, simile a Wodify.">
+<style>
+:root{
+  --bg:#0d0d0f; --panel:#17171b; --panel2:#1f1f25; --line:#2c2c34;
+  --text:#f2f2f4; --mute:#9a9aa6; --accent:#e4002b; --accent2:#ff3355;
+  --ok:#21c07a; --warn:#f5a623; --rx:#e4002b; --sc:#3d8bfd; --gold:#f5c542; --silver:#c0c4cc; --bronze:#d08a52;
+  --r:14px; --nav:64px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+label{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.06em}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:.02em}
+h2{font-size:20px;text-transform:uppercase}
+h3{font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px calc(var(--nav) + 28px)}
+header.top{position:sticky;top:0;z-index:20;background:rgba(13,13,15,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
+.logo{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:14px;text-decoration:none}
+.logo .mark{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;font-size:13px}
+.logo small{display:block;font-size:10px;color:var(--mute);letter-spacing:.14em}
+.sp{flex:1}
+.iconbtn{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:50%;width:38px;height:38px;display:grid;place-items:center}
+.badge{position:absolute;top:-3px;right:-3px;background:var(--accent);color:#fff;font-size:10px;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px;font-weight:700}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#7a0018);display:grid;place-items:center;font-weight:800;font-size:14px;border:0}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(18,18,22,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom .in{max-width:760px;margin:0 auto;display:flex}
+nav.bottom a{flex:1;text-align:center;text-decoration:none;color:var(--mute);font-size:10.5px;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;letter-spacing:.03em}
+nav.bottom a svg{width:23px;height:23px}
+nav.bottom a.on{color:var(--text)}
+nav.bottom a.on svg{color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+.card.tight{padding:12px}
+.row{display:flex;align-items:center;gap:10px}
+.col{display:flex;flex-direction:column;gap:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mute{color:var(--mute)}
+.small{font-size:12.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:11px;padding:11px 16px;font-weight:700;background:var(--accent);color:#fff;text-decoration:none;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.dark{background:var(--panel2);border:1px solid var(--line)}
+.btn.ok{background:var(--ok)}
+.btn.warn{background:var(--warn);color:#111}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);text-transform:uppercase;letter-spacing:.05em}
+.pill.rx{background:var(--rx);border-color:var(--rx);color:#fff}
+.pill.sc{background:var(--sc);border-color:var(--sc);color:#fff}
+.pill.ok{color:var(--ok);border-color:rgba(33,192,122,.4)}
+.pill.warn{color:var(--warn);border-color:rgba(245,166,35,.4)}
+.pill.bad{color:var(--accent2);border-color:rgba(228,0,43,.45)}
+.tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1;border:0;background:transparent;padding:8px 10px;border-radius:9px;font-weight:700;font-size:13px;color:var(--mute);white-space:nowrap}
+.tabs button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.tabs.rxsc button.on.rx{background:var(--rx);color:#fff;box-shadow:none}
+.tabs.rxsc button.on.sc{background:var(--sc);color:#fff;box-shadow:none}
+.days{position:relative;display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.days::-webkit-scrollbar{display:none}
+.day{flex:0 0 auto;width:52px;text-align:center;border-radius:12px;background:var(--panel);border:1px solid var(--line);padding:7px 0;scroll-snap-align:start}
+.day b{display:block;font-size:18px}
+.day span{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.day.on{background:var(--accent);border-color:var(--accent)}
+.day.on span{color:#fff}
+.day.today:not(.on){border-color:var(--accent)}
+.day.closed{opacity:.45}
+.session{display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);margin:9px 0}
+.session .t{font-size:20px;font-weight:800;min-width:58px}
+.session .info{flex:1;min-width:0}
+.session .name{font-weight:700}
+.bar{height:6px;border-radius:4px;background:var(--panel2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.bar i.full{background:var(--accent)}
+.bar i.most{background:var(--warn)}
+.session.mine{border-color:var(--ok);box-shadow:inset 3px 0 0 var(--ok)}
+.session.wait{border-color:var(--warn);box-shadow:inset 3px 0 0 var(--warn)}
+.session.cancelled{opacity:.5}
+.wod-title{font-size:26px;font-weight:900;text-transform:uppercase;letter-spacing:.02em;line-height:1.1}
+.wod-body{white-space:pre-wrap;font-size:15.5px;line-height:1.6}
+.section-label{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:16px 0 6px}
+.lb{width:100%;border-collapse:collapse}
+.lb td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.lb tr:last-child td{border-bottom:0}
+.lb .rk{width:34px;text-align:center;font-weight:900;color:var(--mute)}
+.lb .sc{text-align:right;font-weight:800;white-space:nowrap}
+.lb tr.me td{background:rgba(228,0,43,.09)}
+.medal{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;color:#111;font-weight:900}
+.m1{background:var(--gold)}.m2{background:var(--silver)}.m3{background:var(--bronze)}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .v{font-size:22px;font-weight:900}
+.stat .k{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.liftgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lift{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left}
+.lift.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.lift .n{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.lift .v{font-size:21px;font-weight:900}
+.chart{width:100%;height:auto;display:block}
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .it:last-child{border-bottom:0}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .2s}
+@media(min-width:700px){.modal-bg{align-items:center}.modal{border-radius:18px}}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + 18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#111;padding:11px 16px;border-radius:12px;font-weight:600;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw;text-align:center;animation:up .2s}
+.toast.err{background:var(--accent);color:#fff}
+.demo-banner{background:repeating-linear-gradient(45deg,#2a2006,#2a2006 10px,#241b05 10px,#241b05 20px);color:#f5c542;font-size:12px;text-align:center;padding:6px 10px}
+.hero{border-radius:var(--r);padding:20px;background:linear-gradient(135deg,#2a0009,#0d0d0f 70%);border:1px solid #3a0a16}
+.plan{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);margin:8px 0;text-align:left;width:100%}
+.plan.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.plan .p{font-size:19px;font-weight:900;margin-left:auto;white-space:nowrap}
+.pay{display:flex;align-items:center;gap:12px;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);margin:8px 0;width:100%;text-align:left}
+.pay.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.paylogo{width:44px;height:30px;border-radius:6px;display:grid;place-items:center;font-size:10px;font-weight:900;letter-spacing:.03em}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:10px 0;color:var(--text);text-transform:none;letter-spacing:0}
+.chk input{width:auto}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:800}
+.seg button.on.rx{background:var(--rx);border-color:var(--rx);color:#fff}
+.seg button.on.sc{background:var(--sc);border-color:var(--sc);color:#fff}
+.seg button.on.n{background:var(--text);color:#111}
+.hr{height:1px;background:var(--line);margin:14px 0}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.names span{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:13px}
+.menu{position:absolute;right:16px;top:58px;background:var(--panel);border:1px solid var(--line);border-radius:14px;min-width:230px;padding:6px;box-shadow:0 20px 40px rgba(0,0,0,.5);z-index:30}
+.menu a,.menu button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:9px;border:0;background:none;text-decoration:none}
+.menu a:hover,.menu button:hover{background:var(--panel2)}
+.qr{background:#fff;border-radius:10px;padding:10px;width:150px;margin:10px auto}
+table.simple{width:100%;border-collapse:collapse;font-size:14px}
+table.simple td,table.simple th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.simple th{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.install{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#3a0010,#17171b);border:1px solid #5a1020;border-radius:var(--r);padding:12px 14px;margin:0 0 12px}
+.install img{width:42px;height:42px;border-radius:10px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:12px 0}
+.steps li{counter-increment:st;display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(st);flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:900}
+.voucher-code{font-family:ui-monospace,Menlo,monospace;font-weight:800;letter-spacing:.06em}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* =====================================================================
+   CrossFit Locarno – App membri
+   Modalità DEMO: tutti i dati vivono nel browser (localStorage).
+   Ogni funzione in `api` corrisponde a una chiamata Supabase della
+   versione di produzione (vedi schema.sql): l'interfaccia non cambia.
+   ===================================================================== */
+
+const LS_KEY = 'cfl_demo_v3';
+const BOX = { name:'CrossFit Locarno', address:'Via San Gottardo 1, 6600 Locarno-Muralto', phone:'079 815 03 80', email:'info@crossfitlocarno.com' };
+
+const PLANS = [
+  { id:'y',  name:'Annuale',          price:1300, kind:'unlimited', months:12, desc:'Classi illimitate + open gym', installments:[{ n:3, amount:450, every:4 }, { n:4, amount:350, every:3 }, { n:12, amount:120, every:1 }] },
+  { id:'h',  name:'6 mesi',           price:750,  kind:'unlimited', months:6,  desc:'Classi illimitate + open gym' },
+  { id:'q',  name:'3 mesi',           price:450,  kind:'unlimited', months:3,  desc:'Classi illimitate + open gym' },
+  { id:'10', name:'10 ingressi',      price:230,  kind:'entries',   entries:10, desc:'Validi 12 mesi' },
+  { id:'1',  name:'Ingresso singolo', price:30,   kind:'entries',   entries:1,  desc:'Una classe' },
+];
+
+const LIFTS = ['Back Squat','Front Squat','Deadlift','Clean','Power Clean','Clean & Jerk','Snatch','Power Snatch','Push Press','Strict Press','Bench Press','Thruster'];
+const BENCHMARKS = [
+  { name:'Fran',   type:'time',  desc:'21-15-9: Thruster 43/29 kg, Pull-up' },
+  { name:'Grace',  type:'time',  desc:'30 Clean & Jerk 61/43 kg' },
+  { name:'Isabel', type:'time',  desc:'30 Snatch 61/43 kg' },
+  { name:'Helen',  type:'time',  desc:'3 round: 400 m corsa, 21 KB swing 24/16 kg, 12 pull-up' },
+  { name:'Diane',  type:'time',  desc:'21-15-9: Deadlift 102/70 kg, HSPU' },
+  { name:'Karen',  type:'time',  desc:'150 Wall ball 9/6 kg' },
+  { name:'Annie',  type:'time',  desc:'50-40-30-20-10: Double under, Sit-up' },
+  { name:'Murph',  type:'time',  desc:'1,6 km, 100 pull-up, 200 push-up, 300 squat, 1,6 km' },
+  { name:'Cindy',  type:'amrap', desc:'AMRAP 20′: 5 pull-up, 10 push-up, 15 squat' },
+  { name:'Chelsea',type:'reps',  desc:'EMOM 30′: 5 pull-up, 10 push-up, 15 squat (round completati)' },
+];
+const WOD_TYPES = { time:'For Time', amrap:'AMRAP', load:'Carico (kg)', reps:'Ripetizioni' };
+const CLASS_TYPES = ['CrossFit','CrossFit conditioning','Speed CrossFit','Health&Tone','Mamme','CrossFit KIDS','Open gym','On Ramp'];
+const classTypes = () => [...new Set([...CLASS_TYPES, ...Object.values(DB.schedule).flat().map(x => x[1]), ...DB.extra.map(x => x.type)])];
+const typeInput = (id, val = 'CrossFit') => `<input id="${id}" list="${id}_l" value="${esc(val)}" placeholder="es. Mamme"><datalist id="${id}_l">${classTypes().map(c => `<option value="${esc(c)}">`).join('')}</datalist>`;
+
+/* Orario dal sito crossfitlocarno.com/classi-e-prezzi (1 = lunedì) */
+const DEFAULT_SCHEDULE = {
+  1:[['12:15','CrossFit'],['17:15','CrossFit'],['18:15','CrossFit'],['19:15','CrossFit']],
+  2:[['06:30','CrossFit'],['10:00','Speed CrossFit'],['17:45','CrossFit']],
+  3:[['09:00','Mamme',45],['12:15','CrossFit'],['14:00','CrossFit KIDS'],['18:15','CrossFit'],['19:15','CrossFit']],
+  4:[['06:30','CrossFit'],['10:00','Health&Tone'],['12:15','CrossFit'],['17:15','CrossFit conditioning'],['18:15','CrossFit conditioning']],
+  5:[['12:15','CrossFit'],['13:45','Speed CrossFit'],['17:15','CrossFit'],['18:15','CrossFit'],['19:15','CrossFit']],
+  6:[['10:00','CrossFit']],
+  7:[]
+};
+
+/* ---------- utility ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseISO = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const today = () => iso(new Date());
+const addDays = (s,n) => { const d = parseISO(s); d.setDate(d.getDate()+n); return iso(d); };
+const addMonths = (s,n) => { const d = parseISO(s); d.setMonth(d.getMonth()+n); return iso(d); };
+const dow = s => { const g = parseISO(s).getDay(); return g === 0 ? 7 : g; };
+const fmtDay = s => parseISO(s).toLocaleDateString('it-CH',{weekday:'long',day:'numeric',month:'long'});
+const fmtShort = s => parseISO(s).toLocaleDateString('it-CH',{day:'2-digit',month:'2-digit',year:'2-digit'});
+const fmtDM = s => parseISO(s).toLocaleDateString('it-CH',{day:'numeric',month:'short'});
+const startOf = (date,time) => new Date(`${date}T${time}:00`);
+const uid = p => p + '_' + Math.random().toString(36).slice(2,9);
+const initials = n => n.split(/\s+/).map(x => x[0]).slice(0,2).join('').toUpperCase();
+const first = n => n.split(' ')[0];
+const hash = s => { let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return 'h' + (h >>> 0).toString(36); };
+const chf = n => 'CHF ' + n.toLocaleString('de-CH') + '.–';
+const planName = id => (PLANS.find(p => p.id === id) || { name: id === 'voucher' ? 'Voucher' : id }).name;
+const mmss = s => `${Math.floor(s/60)}:${pad(Math.round(s%60))}`;
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- punteggi ---------- */
+// key: numero ordinabile in modo crescente (più basso = meglio)
+function makeScore(type, v){
+  if (type === 'time'){
+    if (v.capped){ const r = +v.reps || 0; return { key: 1e6 - r, display:`CAP · ${r} rep`, plot:null, raw:v }; }
+    const s = (+v.min||0)*60 + (+v.sec||0);
+    return { key:s, display:mmss(s), plot:s, raw:v };
+  }
+  if (type === 'amrap'){ const r = +v.rounds||0, p = +v.reps||0; return { key:-(r*1000+p), display:`${r} round + ${p}`, plot:r + p/100, raw:v }; }
+  if (type === 'load'){ const k = +v.kg||0; return { key:-k, display:`${k} kg`, plot:k, raw:v }; }
+  const r = +v.reps||0; return { key:-r, display:`${r} rep`, plot:r, raw:v };
+}
+function validScore(type, v){
+  if (type === 'time') return v.capped ? (+v.reps > 0) : ((+v.min||0)*60 + (+v.sec||0) > 0);
+  if (type === 'amrap') return (+v.rounds||0) + (+v.reps||0) > 0;
+  if (type === 'load') return +v.kg > 0;
+  return +v.reps > 0;
+}
+
+/* ---------- dati demo ---------- */
+function seed(){
+  const R = rng(7), t = today();
+  const sub = (plan, days) => ({ plan, kind:'unlimited', until:addDays(t, days), status:'active' });
+  const users = [
+    { id:'u_simona', name:'Simona Napoleoni', email:'simona@crossfitlocarno.ch', pass:hash('CoachLocarno!'), role:'owner', gender:'F', sub:sub('y',300), a:1.05 },
+    { id:'u_marco',  name:'Marco Ferretti',   email:'marco@crossfitlocarno.ch',  pass:hash('coach'), role:'coach', gender:'M', sub:sub('y',200), a:1.15 },
+    { id:'u_luca',   name:'Luca Bernasconi',  email:'luca@example.ch', pass:hash('crossfit'), role:'athlete', gender:'M', sub:sub('q',40), a:0.95 },
+    { id:'u_anna',   name:'Anna Neri',        email:'anna@example.ch', pass:hash('crossfit'), role:'athlete', gender:'F', sub:{ plan:'q', kind:'unlimited', until:addDays(t,-12), status:'active' }, a:0.8 },
+  ];
+  const others = [['Giulia Pedrazzini','F',1.0],['Andrea Keller','M',1.1],['Sara Fontana','F',0.85],['Matteo Bianchi','M',1.2],['Elena Ferrari','F',0.95],
+    ['Davide Gianella','M',0.9],['Chiara Lepori','F',1.12],['Nicola Bassi','M',0.8],['Laura Galli','F',0.75],['Fabio Moretti','M',1.0],['Martina Rezzonico','F',0.9],['Simone Pini','M',1.05]];
+  others.forEach(([n,g,a],i) => users.push({ id:'u_'+i, name:n, email:n.split(' ')[0].toLowerCase()+'@example.ch', pass:hash('crossfit'), role:'athlete', gender:g,
+    sub: i===8 ? { plan:'10', kind:'entries', entries:6, until:addDays(t,200), status:'active' } : sub(['y','h','q'][i%3], 30 + i*20), a }));
+
+  const W = [
+    { title:'Fran', type:'time', cap:8, strength:'Riscaldamento: 3 round – 10 air squat, 5 pull-up, 200 m row', rx:'21-15-9\nThruster 43/29 kg\nPull-up', scaled:'21-15-9\nThruster 30/20 kg\nJumping pull-up / ring row', base:330 },
+    { title:'Wall Street', type:'amrap', cap:15, strength:'Forza: Front squat 5×3 @ 75%', rx:'AMRAP 15′\n10 Wall ball 9/6 kg\n10 Toes to bar\n200 m corsa', scaled:'AMRAP 15′\n10 Wall ball 6/4 kg\n10 Knee raise\n200 m corsa', base:6 },
+    { title:'Heavy Day', type:'load', cap:20, strength:'', rx:'Back Squat\n5-5-3-3-1-1\nRegistra il carico massimo', scaled:'Back Squat\n5-5-3-3-1-1\nTecnica prima del carico', base:115 },
+    { title:'Chipper 50', type:'time', cap:20, strength:'Skill: double under 10′', rx:'For time (cap 20′)\n50 cal row\n40 KB swing 24/16 kg\n30 box jump 60/50 cm\n20 burpee over bar\n10 power clean 70/47 kg', scaled:'For time (cap 20′)\n40 cal row\n30 KB swing 16/12 kg\n20 step-up\n15 burpee\n10 power clean 40/30 kg', base:1020 },
+    { title:'Cindy', type:'amrap', cap:20, strength:'Mobilità spalle e anche 10′', rx:'AMRAP 20′\n5 Pull-up\n10 Push-up\n15 Air squat', scaled:'AMRAP 20′\n5 Ring row\n10 Push-up sulle ginocchia\n15 Air squat', base:17 },
+    { title:'Tabata Mix', type:'reps', cap:16, strength:'Forza: Deadlift 4×5', rx:'Tabata (4′ per esercizio, totale ripetizioni)\nRow (cal)\nAir squat\nPush-up\nSit-up', scaled:'Tabata – stesso formato\nRidurre il ROM dove serve', base:240 },
+    { title:'DT', type:'time', cap:15, strength:'Riscaldamento con bilanciere vuoto', rx:'5 round for time\n12 Deadlift 70/47 kg\n9 Hang power clean\n6 Push jerk', scaled:'5 round for time\n12 Deadlift 40/30 kg\n9 Hang power clean\n6 Push press', base:600 },
+  ];
+  const wods = {};
+  for (let i = -8; i <= 2; i++){ const d = addDays(t,i); if (dow(d) === 7) continue; const w = W[(i+16) % W.length]; wods[d] = { ...w }; delete wods[d].base; wods[d].base_ = w.base; }
+
+  const results = [];
+  const athletes = users.filter(u => u.role !== 'owner');
+  Object.entries(wods).forEach(([d,w]) => {
+    if (d > t) return;
+    athletes.forEach(u => {
+      if (R() < (d === t ? 0.35 : 0.62)) {
+        const rx = R() < Math.min(0.9, u.a - 0.25);
+        const a = u.a * (rx ? 1 : 1.12) * (0.9 + R()*0.2) * (u.gender === 'F' ? 0.97 : 1);
+        let v;
+        if (w.type === 'time'){ const s = Math.round(w.base_ / a); v = s > w.cap*60 ? { capped:true, reps: Math.round(40 + R()*60) } : { min:Math.floor(s/60), sec:s%60 }; }
+        else if (w.type === 'amrap'){ const tot = w.base_ * a; v = { rounds:Math.floor(tot), reps:Math.floor((tot%1)*30) }; }
+        else if (w.type === 'load'){ v = { kg: Math.round(w.base_ * a * (u.gender === 'F' ? 0.68 : 1) / 2.5) * 2.5 }; }
+        else v = { reps: Math.round(w.base_ * a) };
+        results.push({ id:uid('r'), userId:u.id, date:d, div: rx ? 'RX' : 'Scaled', notes:'', ts:Date.now(), ...makeScore(w.type, v) });
+      }
+    });
+  });
+  Object.values(wods).forEach(w => delete w.base_);
+
+  const lifts = [];
+  const BASE = { 'Back Squat':120,'Front Squat':100,'Deadlift':150,'Clean':90,'Clean & Jerk':85,'Snatch':70,'Push Press':75,'Strict Press':55,'Bench Press':90,'Thruster':80 };
+  athletes.concat(users[0]).forEach(u => {
+    ['Back Squat','Deadlift','Clean','Snatch','Strict Press','Clean & Jerk'].forEach(l => {
+      if (R() < 0.25 && u.id !== 'u_luca') return;
+      const top = BASE[l] * u.a * (u.gender === 'F' ? 0.66 : 1);
+      const n = 3 + Math.floor(R()*4);
+      for (let k = 0; k < n; k++){
+        const kg = Math.round(top * (0.82 + 0.18 * (k+1)/n) * (0.97 + R()*0.05) / 2.5) * 2.5;
+        lifts.push({ id:uid('l'), userId:u.id, lift:l, rm:1, kg, date:addDays(t, -Math.round((n-k) * (35 + R()*20))) });
+      }
+    });
+  });
+  const bench = [];
+  athletes.forEach(u => {
+    if (R() < 0.6){ [380,350,320].forEach((s,k) => { if (R() < 0.8) bench.push({ id:uid('b'), userId:u.id, name:'Fran', div: u.a > 1 ? 'RX' : 'Scaled', date:addDays(t, -150 + k*55), ...makeScore('time',{ min:Math.floor(s/u.a/60), sec:Math.round(s/u.a)%60 }) }); }); }
+    if (R() < 0.5){ [16,18].forEach((r,k) => bench.push({ id:uid('b'), userId:u.id, name:'Cindy', div:'RX', date:addDays(t,-120+k*70), ...makeScore('amrap',{ rounds:Math.round(r*u.a), reps:Math.floor(R()*15) }) })); }
+  });
+
+  const db = { version:3, users, wods, results, lifts, bench, schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
+    overrides:{}, extra:[], bookings:{}, waitlist:{}, notifications:[], payments:[],
+    settings: defaultSettings(), session:null, vouchers: seedVouchers(), attendance:{}, charges:[], trials:{}, invoiceSeq:0, migr5:true };
+
+  // prenotazioni demo: una classe piena con lista d'attesa
+  const pool = users.filter(u => u.role === 'athlete' && u.id !== 'u_luca' && u.id !== 'u_anna').map(u => u.id);
+  let filledFull = false;
+  for (let i = 0; i <= 4; i++){
+    const d = addDays(t,i);
+    (db.schedule[dow(d)] || []).forEach(([time]) => {
+      const id = d + 'T' + time;
+      if (startOf(d,time) < new Date()) return;
+      const shuffled = pool.slice().sort(() => R() - 0.5);
+      if (!filledFull && i >= 1){ db.bookings[id] = shuffled.slice(0,10); db.waitlist[id] = shuffled.slice(10,12); filledFull = true; }
+      else db.bookings[id] = shuffled.slice(0, 2 + Math.floor(R()*7));
+    });
+  }
+  return db;
+}
+
+function defaultSettings(){ return { capacity:10, cancelLimitMin:120, bookAheadDays:7, publicWod:true, noShow:'fee', noShowFee:5, noShowBlockH:48, offerMin:15, checkinToken: Math.random().toString(36).slice(2, 10).toUpperCase(), appUrl:'',
+  billing:{ name:'CrossFit Locarno', address:BOX.address, phone:BOX.phone, email:BOX.email, iban:'', vat:'', qualicert:'', rcc:'', gln:'' } }; }
+function migrateSubs(){
+  DB.users.forEach(u => { if (u.periods) { syncSub(u); return; } const s = u.sub; u.periods = []; u.subStatus = s && (s.status === 'suspended' || s.status === 'pending') ? s.status : 'active';
+    if (s && s.until){ const months = (PLANS.find(p => p.id === s.plan) || {}).months || 3; const from = s.kind === 'entries' ? addDays(s.until, -364) : addDays(addMonths(s.until, -months), 1);
+      u.periods.push(s.kind === 'entries' ? { id:uid('per'), plan:s.plan, label:planName(s.plan), kind:'entries', from, to:s.until, entries:s.entries || 0, total:(PLANS.find(p => p.id === s.plan) || {}).entries || s.entries || 0 }
+                                          : { id:uid('per'), plan:s.plan, label:planName(s.plan), kind:'unlimited', from, to:s.until }); }
+    syncSub(u); });
+}
+function migrate(){
+  const d = defaultSettings();
+  DB.settings = { ...d, ...DB.settings, billing:{ ...d.billing, ...(DB.settings.billing || {}) } };
+  DB.attendance = DB.attendance || {}; DB.charges = DB.charges || []; DB.trials = DB.trials || {}; DB.offers = DB.offers || {};
+  if (!DB.migr5){ DB.settings.cancelLimitMin = 120; DB.migr5 = true; }
+  if (DB.invoiceSeq === undefined) DB.invoiceSeq = 0;
+  DB.payments.slice().reverse().forEach(p => { if (!p.no) p.no = nextInvoiceNo(new Date(p.ts)); });
+  migrateSubs();
+}
+function nextInvoiceNo(d = new Date()){ DB.invoiceSeq = (DB.invoiceSeq || 0) + 1; return `CFL-${d.getFullYear()}-${String(DB.invoiceSeq).padStart(4,'0')}`; }
+function seedVouchers(){
+  const t = today();
+  return [
+    { code:'PROVA7',   kind:'days',     value:7,  maxUses:50, expires:addDays(t,60), active:true, note:'Settimana di prova gratuita', uses:[] },
+    { code:'AMICO2',   kind:'entries',  value:2,  maxUses:20, expires:addDays(t,90), active:true, note:'Porta un amico: 2 ingressi', uses:[] },
+    { code:'NATALE20', kind:'discount', value:20, maxUses:30, expires:addDays(t,30), active:true, note:'Promo Natale −20%', uses:[] },
+  ];
+}
+/* ---------- archiviazione ---------- */
+let DB = null;
+function load(){ try { DB = JSON.parse(localStorage.getItem(LS_KEY)); } catch(e){ DB = null; } if (!DB || DB.version !== 3) { DB = seed(); save(); } if (!DB.vouchers) { DB.vouchers = seedVouchers(); } migrate(); save(); }
+function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch(e){} }
+const me = () => DB.users.find(u => u.id === DB.session) || null;
+const userById = id => DB.users.find(u => u.id === id);
+const staffView = () => { const u = me(); return u && (u.role === 'coach' || u.role === 'owner') && location.hash.startsWith('#coach'); };
+const isStaff = u => u && (u.role === 'coach' || u.role === 'owner');
+
+/* ---------- logica (in produzione: Supabase) ---------- */
+function sessionsFor(date){
+  const list = (DB.schedule[dow(date)] || []).map(([time,type,dur]) => ({ id:date+'T'+time, date, time, type, dur: dur || 60 }));
+  DB.extra.filter(s => s.date === date).forEach(s => list.push({ dur:60, ...s, extra:true }));
+  return list.map(s => {
+    const o = DB.overrides[s.id] || {};
+    return { ...s, ...o, capacity: o.capacity ?? s.capacity ?? DB.settings.capacity,
+      booked: DB.bookings[s.id] || [], waiting: DB.waitlist[s.id] || [], offers: (DB.offers || {})[s.id] || [] };
+  }).sort((a,b) => a.time.localeCompare(b.time));
+}
+const findSession = id => sessionsFor(id.slice(0,10)).find(s => s.id === id);
+
+/* Abbonamenti come sequenza di periodi.
+   A tempo (voucher a giorni, 3/6/12 mesi): partono il giorno dopo la fine del periodo a tempo in corso.
+   A ingressi: validi subito, scalati solo nei giorni non coperti da un periodo a tempo. */
+const periodsOf = u => u.periods || (u.periods = []);
+function lastTimedEnd(u){ const t = today(); return periodsOf(u).filter(p => p.kind === 'unlimited' && p.to >= t).map(p => p.to).sort().pop() || null; }
+function nextTimedStart(u){ const e = lastTimedEnd(u); return e ? addDays(e, 1) : today(); }
+function addTimed(u, plan, label, { months, days }){ const from = nextTimedStart(u); const to = months ? addDays(addMonths(from, months), -1) : addDays(from, days - 1);
+  const per = { id:uid('per'), plan, label, kind:'unlimited', from, to }; periodsOf(u).push(per); u.subStatus = 'active'; syncSub(u); return per; }
+function addEntries(u, plan, label, n, months = 12){ const from = today(); const per = { id:uid('per'), plan, label, kind:'entries', from, to:addDays(addMonths(from, months), -1), entries:n, total:n };
+  periodsOf(u).push(per); u.subStatus = 'active'; syncSub(u); return per; }
+function coverFor(u, date){ const ps = periodsOf(u);
+  return ps.find(p => p.kind === 'unlimited' && p.from <= date && p.to >= date) || ps.filter(p => p.kind === 'entries' && p.from <= date && p.to >= date && p.entries > 0).sort((a,b) => a.to.localeCompare(b.to))[0] || null; }
+function timedChainEnd(u, per){ let end = per.to, again = true; while (again){ again = false; const nx = periodsOf(u).find(p => p.kind === 'unlimited' && p.from === addDays(end, 1)); if (nx){ end = nx.to; again = true; } } return end; }
+function syncSub(u){
+  const t = today(), ps = periodsOf(u), c = coverFor(u, t);
+  const pick = c || ps.filter(p => p.from > t).sort((a,b) => a.from.localeCompare(b.from))[0] || ps.slice().sort((a,b) => b.to.localeCompare(a.to))[0];
+  u.sub = pick ? { plan:pick.plan, kind:pick.kind, from:pick.from, until: pick.kind === 'unlimited' ? timedChainEnd(u, pick) : pick.to, entries:pick.entries, status:u.subStatus || 'active' }
+               : (u.subStatus === 'pending' ? { plan:u.pendingPlan, kind:'unlimited', status:'pending' } : null);
+}
+function periodState(p){ const t = today(); return p.from > t ? 'In arrivo' : p.to < t ? 'Scaduto' : p.kind === 'entries' && !(p.entries > 0) ? 'Esaurito' : 'Attivo'; }
+function subState(u, date = today()){
+  if (!u) return { ok:false, code:'login', text:'Accedi per prenotare' };
+  if (u.subStatus === 'suspended') return { ok:false, code:'suspended', text:'Accesso sospeso' };
+  const od = overdueRates(u); if (od.length) return { ok:false, code:'overdue', text:`Rata ${od[0].n} scaduta il ${fmtShort(od[0].due)}: accesso sospeso` };
+  const c = coverFor(u, date);
+  if (c){ if (c.kind === 'entries') return { ok:true, code:'ok', text:`${c.entries} ingress${c.entries === 1 ? 'o' : 'i'} rimast${c.entries === 1 ? 'o' : 'i'}` };
+    const end = timedChainEnd(u, c), nx = periodsOf(u).find(p => p.kind === 'unlimited' && p.from === addDays(c.to, 1));
+    const ent = periodsOf(u).filter(p => p.kind === 'entries' && p.entries > 0 && p.to > end).reduce((n,p) => n + p.entries, 0);
+    return { ok:true, code:'ok', text: (nx ? `${c.label} fino al ${fmtShort(c.to)}, poi ${nx.label}${nx.to === end ? '' : ' e altri'} fino al ${fmtShort(end)}` : `${c.label === planName(c.plan) ? 'Attivo' : c.label} fino al ${fmtShort(end)}`) + (ent ? `, poi ${ent} ingressi` : '') }; }
+  if (u.subStatus === 'pending') return { ok:false, code:'pending', text:'Pagamento in verifica' };
+  const ps = periodsOf(u); if (!ps.length) return { ok:false, code:'none', text:'Nessun abbonamento attivo' };
+  const fut = ps.filter(p => p.from > date).sort((a,b) => a.from.localeCompare(b.from))[0]; if (fut) return { ok:false, code:'future', text:`${fut.label} inizia il ${fmtShort(fut.from)}` };
+  const ent = ps.find(p => p.kind === 'entries' && p.to >= date && !(p.entries > 0)); if (ent) return { ok:false, code:'empty', text:'Ingressi esauriti' };
+  const last = ps.slice().sort((a,b) => b.to.localeCompare(a.to))[0]; return { ok:false, code:'expired', text:'Abbonamento scaduto il ' + fmtShort(last.to) };
+}
+function rateStatus(r){ const p = r.payId && DB.payments.find(x => x.id === r.payId); return p ? (p.status === 'paid' ? 'Pagata' : 'In verifica') : r.due < today() ? 'Scaduta' : 'Da pagare'; }
+function overdueRates(u){ return (u && u.installments ? u.installments.schedule : []).filter(r => rateStatus(r) === 'Scaduta'); }
+function openCharges(u){ return DB.charges.filter(c => c.userId === u.id && !c.paid && !c.waived); }
+const displayName = u => u ? first(u.name) + (u.name.split(' ').length > 1 ? ' ' + u.name.split(' ').slice(-1)[0][0] + '.' : '') : '?';
+function notify(userId, text){ DB.notifications.unshift({ id:uid('n'), userId, text, ts:Date.now(), read:false }); }
+function consume(u, date, key){ const c = coverFor(u, date); if (c && c.kind === 'entries'){ c.entries--; (DB.consumed = DB.consumed || {})[key] = c.id; } syncSub(u); }
+function refund(u, key){ const pid = (DB.consumed || {})[key]; if (pid){ const per = periodsOf(u).find(x => x.id === pid); if (per) per.entries++; delete DB.consumed[key]; } syncSub(u); }
+
+/* Lista d'attesa: quando si libera un posto il primo in lista riceve un'offerta e ha
+   DB.settings.offerMin minuti per confermare; altrimenti il posto passa al successivo. */
+const taken = s => s.booked.length + s.offers.length;
+function promote(id){
+  const s = findSession(id); if (!s || s.cancelled) return;
+  const w = DB.waitlist[id] = DB.waitlist[id] || [], offers = (DB.offers = DB.offers || {})[id] = (DB.offers[id] || []);
+  const startT = startOf(s.date, s.time).getTime();
+  while ((DB.bookings[id] || []).length + offers.length < s.capacity && w.length && Date.now() < startT){
+    const nextId = w.shift(), u = userById(nextId);
+    if (u && subState(u, s.date).ok && !(u.blockedUntil > Date.now())){
+      const expires = Math.min(Date.now() + DB.settings.offerMin * 60e3, startT);
+      offers.push({ userId:nextId, expires, ts:Date.now() });
+      notify(nextId, `🔔 Si è liberato un posto: ${s.type} di ${fmtDay(s.date)} alle ${s.time}. Conferma entro le ${new Date(expires).toLocaleTimeString('it-CH',{hour:'2-digit',minute:'2-digit'})}, altrimenti passa al prossimo.`);
+    } else if (u) notify(nextId, `Si è liberato un posto per ${s.time} di ${fmtDay(s.date)}, ma il tuo abbonamento non è valido: sei stato rimosso dalla lista d'attesa.`);
+  }
+}
+function expireOffers(){
+  let changed = false; const now = Date.now();
+  Object.entries(DB.offers || {}).forEach(([id, list]) => {
+    const keep = list.filter(o => o.expires > now);
+    if (keep.length !== list.length){ list.filter(o => o.expires <= now).forEach(o => notify(o.userId, `Il posto offerto per ${id.slice(11,16)} di ${fmtDay(id.slice(0,10))} non è stato confermato in tempo ed è passato al prossimo in lista.`)); DB.offers[id] = keep; changed = true; promote(id); }
+  });
+  if (changed) save(); return changed;
+}
+const myOffers = u => u ? Object.entries(DB.offers || {}).flatMap(([id, l]) => l.filter(o => o.userId === u.id && o.expires > Date.now()).map(o => ({ id, ...o }))) : [];
+const left = ms => { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 60)}:${pad(t % 60)}`; };
+
+const VKIND = { days:'Giorni di accesso gratuito', entries:'Ingressi gratuiti', discount:'Sconto %' };
+const vDesc = v => v.kind === 'days' ? `${v.value} giorni di accesso illimitato gratis` : v.kind === 'entries' ? `${v.value} ingress${v.value === 1 ? 'o' : 'i'} gratis` : `${v.value}% di sconto sull'abbonamento`;
+function checkVoucher(code, u){
+  const v = DB.vouchers.find(x => x.code === String(code || '').trim().toUpperCase());
+  if (!v) throw new Error('Codice voucher non valido');
+  if (!v.active) throw new Error('Questo voucher non è più attivo');
+  if (v.expires && v.expires < today()) throw new Error('Voucher scaduto il ' + fmtShort(v.expires));
+  if (v.maxUses && v.uses.length >= v.maxUses) throw new Error('Voucher esaurito');
+  if (u && v.uses.some(x => x.userId === u.id)) throw new Error('Hai già usato questo voucher');
+  return v;
+}
+function grantVoucher(u, v){
+  if (v.kind === 'days') return addTimed(u, 'voucher', 'Voucher ' + v.code, { days:v.value });
+  if (v.kind === 'entries') return addEntries(u, 'voucher', 'Voucher ' + v.code, v.value, 6);
+}
+
+const api = {
+  login(email, pass){
+    const u = DB.users.find(x => x.email.toLowerCase() === email.trim().toLowerCase());
+    if (!u || u.pass !== hash(pass)) throw new Error('Email o password non corretti');
+    DB.session = u.id; save(); return u;
+  },
+  register({ name, email, pass, gender, firstTimer }){
+    if (!name.trim() || !email.includes('@')) throw new Error('Compila nome ed email');
+    if (pass.length < 6) throw new Error('La password deve avere almeno 6 caratteri');
+    if (DB.users.some(x => x.email.toLowerCase() === email.trim().toLowerCase())) throw new Error('Esiste già un account con questa email');
+    if (firstTimer === undefined) throw new Error('Indica se sei già un atleta o se è la tua prima volta');
+    const u = { id:uid('u'), name:name.trim(), email:email.trim(), pass:hash(pass), role:'athlete', gender, firstTimer, onboarded:false, sub:null, a:1 };
+    DB.users.push(u); DB.session = u.id; notify(u.id, 'Benvenuto in CrossFit Locarno! Scegli un abbonamento per iniziare a prenotare.'); save(); return u;
+  },
+  logout(){ DB.session = null; UI.authTab = 'login'; save(); },
+  book(id){
+    const u = me(); if (!u) throw new Error('Accedi per prenotare');
+    const s = findSession(id); if (!s) throw new Error('Classe non trovata');
+    if (s.cancelled) throw new Error('Classe annullata');
+    if (startOf(s.date, s.time) < new Date()) throw new Error('La classe è già iniziata');
+    if (s.booked.includes(u.id) || s.waiting.includes(u.id)) throw new Error('Sei già iscritto');
+    if (u.blockedUntil && u.blockedUntil > Date.now()) throw new Error(`Assenza non giustificata: prenotazioni sospese fino al ${new Date(u.blockedUntil).toLocaleString('it-CH',{dateStyle:'short',timeStyle:'short'})}`);
+    const st = subState(u, s.date); if (!st.ok) throw new Error(st.text);
+    if (s.offers.some(o => o.userId === u.id)) throw new Error('Hai già un posto offerto: confermalo');
+    if (taken(s) < s.capacity){ (DB.bookings[id] = DB.bookings[id] || []).push(u.id); consume(u, s.date, id + '|' + u.id); save(); return 'booked'; }
+    (DB.waitlist[id] = DB.waitlist[id] || []).push(u.id); save(); return 'waiting';
+  },
+  cancel(id){
+    const u = me(); const s = findSession(id);
+    if (s.waiting.includes(u.id)){ DB.waitlist[id] = s.waiting.filter(x => x !== u.id); save(); return 'left'; }
+    const mins = (startOf(s.date, s.time) - new Date()) / 60000;
+    if (mins < DB.settings.cancelLimitMin && !isStaff(u)) throw new Error(`Puoi annullare fino a ${DB.settings.cancelLimitMin} minuti prima dell'inizio`);
+    DB.bookings[id] = s.booked.filter(x => x !== u.id); refund(u, id + '|' + u.id); promote(id); save(); return 'cancelled';
+  },
+  saveResult(date, div, v, notes){
+    const u = me(), w = DB.wods[date]; if (!validScore(w.type, v)) throw new Error('Inserisci un risultato valido');
+    DB.results = DB.results.filter(r => !(r.userId === u.id && r.date === date));
+    DB.results.push({ id:uid('r'), userId:u.id, date, div, notes, ts:Date.now(), ...makeScore(w.type, v) }); save();
+  },
+  deleteResult(id){ DB.results = DB.results.filter(r => r.id !== id); save(); },
+  addLift(lift, rm, kg, date){ if (!(kg > 0)) throw new Error('Inserisci il carico'); DB.lifts.push({ id:uid('l'), userId:me().id, lift, rm, kg, date }); save(); },
+  deleteLift(id){ DB.lifts = DB.lifts.filter(l => l.id !== id); save(); },
+  addBench(name, div, v, date){ const b = BENCHMARKS.find(x => x.name === name); if (!validScore(b.type, v)) throw new Error('Inserisci un risultato valido'); DB.bench.push({ id:uid('b'), userId:me().id, name, div, date, ...makeScore(b.type, v) }); save(); },
+  deleteBench(id){ DB.bench = DB.bench.filter(b => b.id !== id); save(); },
+  redeemVoucher(code){
+    const u = me(); const v = checkVoucher(code, u);
+    if (v.kind === 'discount') { UI.voucher = v.code; save(); return { discount:true, v }; }
+    grantVoucher(u, v);
+    v.uses.push({ userId:u.id, ts:Date.now() });
+    DB.payments.unshift({ id:uid('p'), userId:u.id, plan:'voucher', amount:0, method:'voucher', voucher:v.code, ts:Date.now(), status:'paid', ref:v.code });
+    notify(u.id, `Voucher ${v.code} attivato: ${vDesc(v)}.`); save(); return { discount:false, v };
+  },
+  saveVoucher(v){
+    v.code = v.code.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    if (v.code.length < 4) throw new Error('Il codice deve avere almeno 4 caratteri (lettere e numeri)');
+    if (!(v.value > 0)) throw new Error('Inserisci un valore');
+    if (v.kind === 'discount' && v.value > 100) throw new Error('Lo sconto massimo è 100%');
+    if (DB.vouchers.some(x => x.code === v.code)) throw new Error('Esiste già un voucher con questo codice');
+    DB.vouchers.unshift({ ...v, active:true, uses:[] }); save();
+  },
+  toggleVoucher(code){ const v = DB.vouchers.find(x => x.code === code); v.active = !v.active; save(); },
+  deleteVoucher(code){ DB.vouchers = DB.vouchers.filter(x => x.code !== code); save(); },
+  checkout(planId, method){
+    // Produzione: crea una sessione presso il PSP (Stripe/PostFinance/TWINT) e attiva l'abbonamento solo al webhook di conferma.
+    const u = me(), p = PLANS.find(x => x.id === planId);
+    let v = null; if (UI.voucher){ v = checkVoucher(UI.voucher, u); }
+    const inst = p.installments && UI.inst ? p.installments.find(x => x.n === UI.inst) : null;
+    const amount = inst ? priceWith({ price:inst.amount }, v) : priceWith(p, v);
+    if (amount === 0) method = 'voucher';
+    if (v){ v.uses.push({ userId:u.id, ts:Date.now() }); UI.voucher = ''; }
+    const from = planStart(u, p), to = p.kind === 'unlimited' ? addDays(addMonths(from, p.months), -1) : addMonths(from, 12);
+    const pay = { id:uid('p'), no:nextInvoiceNo(), userId:u.id, plan:p.id, amount, method, voucher: v ? v.code : undefined, ts:Date.now(), status: method === 'qr' ? 'pending' : 'paid', ref:'CFL' + Date.now().toString().slice(-8), periodFrom:from, periodTo:to };
+    if (pay.status === 'paid') pay.paidTs = Date.now();
+    if (inst){ pay.rate = 1; pay.rates = inst.n; pay.planGroup = pay.id;
+      u.installments = { plan:p.id, group:pay.id, amount, every:inst.every, schedule: Array.from({ length:inst.n }, (_, i) => ({ n:i+1, due: i === 0 ? today() : addMonths(from, i * inst.every), payId: i === 0 ? pay.id : null })) }; }
+    DB.payments.unshift(pay);
+    if (method === 'qr'){ u.pendingPlan = p.id; if (!coverFor(u, today())) u.subStatus = 'pending'; syncSub(u); }
+    else { const per = activatePlan(u, p); pay.periodFrom = per.from; pay.periodTo = per.to; }
+    save(); return pay;
+  },
+  confirmPayment(payId){ const p = DB.payments.find(x => x.id === payId); p.status = 'paid'; p.paidTs = Date.now(); const u = userById(p.userId); if (p.kind === 'penalty'){ const c = DB.charges.find(x => x.payId === p.id); if (c) c.paid = true; save(); return; } if (!p.rate || p.rate === 1){ const per = activatePlan(u, PLANS.find(x => x.id === p.plan)); p.periodFrom = per.from; p.periodTo = per.to; if (u.subStatus === 'pending') u.subStatus = 'active'; syncSub(u); } delete u.pendingPlan; notify(u.id, 'Pagamento ricevuto: il tuo abbonamento è attivo.'); save(); },
+  payRate(n, method){
+    const u = me(), I_ = u.installments, r = I_.schedule.find(x => x.n === n);
+    const pay = { id:uid('p'), no:nextInvoiceNo(), userId:u.id, plan:I_.plan, amount:I_.amount, method, ts:Date.now(), status: method === 'qr' ? 'pending' : 'paid', ref:'CFL' + Date.now().toString().slice(-8), rate:n, rates:I_.schedule.length, planGroup:I_.group };
+    const first_ = DB.payments.find(x => x.id === I_.group); if (first_){ pay.periodFrom = first_.periodFrom; pay.periodTo = first_.periodTo; }
+    if (pay.status === 'paid') pay.paidTs = Date.now();
+    DB.payments.unshift(pay); r.payId = pay.id; save(); return pay;
+  },
+  payCharge(id, method){
+    const u = me(), c = DB.charges.find(x => x.id === id);
+    const pay = { id:uid('p'), no:nextInvoiceNo(), userId:u.id, plan:'penalty', kind:'penalty', reason:c.reason, amount:c.amount, method, ts:Date.now(), status: method === 'qr' ? 'pending' : 'paid', ref:'CFL' + Date.now().toString().slice(-8) };
+    if (pay.status === 'paid'){ pay.paidTs = Date.now(); c.paid = true; }
+    c.payId = pay.id; DB.payments.unshift(pay); save(); return pay;
+  },
+  setAttendance(sessionId, userId, state){
+    const s = findSession(sessionId), u = userById(userId);
+    const a = DB.attendance[sessionId] = DB.attendance[sessionId] || {}; const prev = a[userId]; a[userId] = state;
+    const reason = `${fmtShort(s.date)} ${s.time}`;
+    if (state === 'absent' && prev !== 'absent' && !(DB.trials[sessionId] || []).includes(userId)){
+      if (DB.settings.noShow === 'fee'){ DB.charges.push({ id:uid('c'), userId, sessionId, amount:DB.settings.noShowFee, reason, ts:Date.now(), paid:false }); notify(userId, `Assenza non giustificata alla classe del ${reason}: penalità di ${chf(DB.settings.noShowFee)}.`); }
+      if (DB.settings.noShow === 'skip'){ u.blockedUntil = Date.now() + DB.settings.noShowBlockH * 3600e3; u.blockedFor = sessionId; notify(userId, `Assenza non giustificata alla classe del ${reason}: prenotazioni sospese per ${DB.settings.noShowBlockH} ore.`); }
+    }
+    if (state === 'present' && prev === 'absent'){
+      DB.charges.filter(c => c.userId === userId && c.sessionId === sessionId && !c.paid).forEach(c => c.waived = true);
+      if (u.blockedFor === sessionId){ u.blockedUntil = null; u.blockedFor = null; }
+    }
+    save();
+  },
+  acceptOffer(id){
+    const u = me(), list = (DB.offers || {})[id] || [], o = list.find(x => x.userId === u.id);
+    if (!o || o.expires <= Date.now()){ expireOffers(); throw new Error('Offerta scaduta: il posto è passato al prossimo in lista'); }
+    const s = findSession(id); if (!subState(u, s.date).ok) throw new Error(subState(u, s.date).text);
+    DB.offers[id] = list.filter(x => x !== o); (DB.bookings[id] = DB.bookings[id] || []).push(u.id); consume(u, s.date, id + '|' + u.id);
+    notify(u.id, `Confermato: sei iscritto a ${s.type} di ${fmtDay(s.date)} alle ${s.time}.`); save();
+  },
+  declineOffer(id){ const u = me(); DB.offers[id] = (DB.offers[id] || []).filter(x => x.userId !== u.id); promote(id); save(); },
+  checkInQR(token){
+    const u = me(); if (token !== DB.settings.checkinToken) throw new Error('QR non valido: chiedi a Simona');
+    const s = currentClassFor(u); if (!s) return null;
+    (DB.attendance[s.id] = DB.attendance[s.id] || {})[u.id] = 'present'; (DB.checkins = DB.checkins || {})[s.id + '|' + u.id] = Date.now(); save(); return s;
+  },
+  newCheckinToken(){ DB.settings.checkinToken = Math.random().toString(36).slice(2, 10).toUpperCase(); save(); },
+  markNoShows(id){ const s = findSession(id), a = DB.attendance[id] || {}; let n = 0; s.booked.forEach(x => { if (!a[x]){ api.setAttendance(id, x, 'absent'); n++; } }); return n; },
+  addCharge(userId, amount, reason){ if (!(amount > 0)) throw new Error('Importo non valido'); DB.charges.push({ id:uid('c'), userId, amount, reason: reason || 'Penalità', ts:Date.now(), paid:false, manual:true }); notify(userId, `Penalità di ${chf(amount)}: ${reason || 'assenza non giustificata'}.`); save(); },
+  waiveCharge(id){ const c = DB.charges.find(x => x.id === id); c.waived = true; notify(c.userId, `La penalità di ${chf(c.amount)} è stata annullata.`); save(); },
+  bookTrial(id){
+    const u = me(), s = findSession(id);
+    if (u.trialUsed) throw new Error('La lezione di prova è già stata usata');
+    if (taken(s) >= s.capacity) throw new Error('Classe piena, scegline un\'altra');
+    (DB.bookings[id] = DB.bookings[id] || []).push(u.id); (DB.trials[id] = DB.trials[id] || []).push(u.id);
+    u.trialUsed = true; u.onboarded = true;
+    notify(u.id, `Lezione di prova gratuita prenotata: ${s.type} di ${fmtDay(s.date)} alle ${s.time}. Porta scarpe da ginnastica e una borraccia!`); save();
+  },
+  finishOnboarding(){ const u = me(); u.onboarded = true; save(); },
+  markRead(){ const u = me(); DB.notifications.forEach(n => { if (n.userId === u.id) n.read = true; }); save(); },
+  // --- staff
+  saveWod(date, w){ DB.wods[date] = w; save(); },
+  deleteWod(date){ delete DB.wods[date]; save(); },
+  setOverride(id, patch){ DB.overrides[id] = { ...(DB.overrides[id]||{}), ...patch }; if (patch.cancelled){ const s = findSession(id); [...s.booked, ...s.waiting].forEach(x => { const u = userById(x); if (s.booked.includes(x)) refund(u, id + '|' + x); notify(x, `La classe ${s.type} di ${fmtDay(s.date)} alle ${s.time} è stata annullata.`); }); DB.bookings[id] = []; DB.waitlist[id] = []; } if (patch.capacity) promote(id); save(); },
+  addExtra(date, time, type, capacity, dur){ if (!type.trim()) throw new Error('Indica il tipo di classe'); DB.extra.push({ id:date+'T'+time+'x'+Math.random().toString(36).slice(2,5), date, time, type:type.trim(), capacity, dur: dur || 60 }); save(); },
+  removeFromClass(id, userId){ const s = findSession(id); if (s.booked.includes(userId)){ DB.bookings[id] = s.booked.filter(x => x !== userId); refund(userById(userId), id + '|' + userId); promote(id); } else DB.waitlist[id] = s.waiting.filter(x => x !== userId); save(); },
+  setSchedule(day, slots){ DB.schedule[day] = slots.sort((a,b) => a[0].localeCompare(b[0])); save(); },
+  setUser(id, patch){ Object.assign(userById(id), patch); save(); },
+  setSettings(patch){ Object.assign(DB.settings, patch); save(); },
+  reset(){ localStorage.removeItem(LS_KEY); load(); }
+};
+function planStart(u, p){ return p.kind === 'unlimited' ? nextTimedStart(u) : today(); }
+function priceWith(p, v){ return v && v.kind === 'discount' ? Math.round(p.price * (100 - v.value) / 100) : p.price; }
+function activatePlan(u, p){ delete u.pendingPlan; return p.kind === 'unlimited' ? addTimed(u, p.id, p.name, { months:p.months }) : addEntries(u, p.id, p.name, p.entries); }
+
+/* ---------- stato interfaccia ---------- */
+const UI = { day: today(), wodDay: today(), lbDiv:'RX', lbSex:'all', wodTab:'wod', progTab:'lifts', lift:'Back Squat', rm:1, cmp:'', bench:'Fran',
+  coachTab:'wod', coachDay: today(), schedDay:1, plan:'y', method:'twint', menu:false, authTab:'login', resDiv:'RX', benchDiv:'RX', liftDate: today(), memberQ:'', voucher:'', vKind:'days', inst:0 };
+
+function toast(msg, err){ document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function attempt(fn, ok){ try { const r = fn(); if (ok) toast(typeof ok === 'function' ? ok(r) : ok); render(); return r; } catch(e){ toast(e.message, true); } }
+function modal(html){ closeModal(); const bg = document.createElement('div'); bg.className = 'modal-bg'; bg.id = 'modal'; bg.innerHTML = `<div class="modal">${html}</div>`; bg.addEventListener('click', e => { if (e.target === bg) closeModal(); }); document.body.appendChild(bg); }
+function ask(msg, yes, label = 'Conferma'){ window._askYes = yes; modal(`<h3 style="font-size:17px;text-transform:none;letter-spacing:0;line-height:1.35">${esc(msg)}</h3><div class="grid2" style="margin-top:18px"><button class="btn ghost" onclick="closeModal()">Indietro</button><button class="btn" onclick="closeModal();window._askYes()">${esc(label)}</button></div>`); }
+function askInput(msg, val, cb, type = 'text'){ window._askCb = cb; modal(`<h3 style="font-size:17px;text-transform:none;letter-spacing:0">${esc(msg)}</h3><input id="ask_v" type="${type}" value="${esc(val)}" style="margin-top:12px"><div class="grid2" style="margin-top:14px"><button class="btn ghost" onclick="closeModal()">Annulla</button><button class="btn" onclick="const v=$('#ask_v').value;closeModal();window._askCb(v)">Salva</button></div>`); setTimeout(() => { const i = $('#ask_v'); if (i) i.focus(); }, 50); }
+function closeModal(){ const m = $('#modal'); if (m) m.remove(); }
+function go(h){ location.hash = h; }
+
+/* ---------- icone ---------- */
+const I = {
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  wod:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>',
+  trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V4M4 20h16M7 15l4-4 3 3 5-6"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  coach:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>',
+  bell:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>',
+  lock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+};
+
+/* ---------- layout ---------- */
+function render(){
+  const u = me();
+  const route = (location.hash.replace(/^#\/?/, '') || 'calendario').split('/')[0];
+  const unread = u ? DB.notifications.filter(n => n.userId === u.id && !n.read).length : 0;
+  const tabs = [['calendario','Calendario',I.cal],['wod','WOD',I.wod],['classifica','Classifica',I.trophy],['progressi','Progressi',I.chart]];
+  if (isStaff(u)) tabs.push(['coach','Coach',I.coach]); else tabs.push(['account', u ? 'Account' : 'Accedi', I.user]);
+  const views = { calendario:vCalendar, wod:vWod, classifica:vLeaderboard, progressi:vProgress, account:vAccount, abbonamento:vCheckout, coach:vCoach, login:vAuth, notifiche:vNotifications };
+  if (route.startsWith('checkin')){ $('#app').innerHTML = vCheckin(u, route.slice(8)); return; }
+  const view = views[route] || vCalendar;
+  $('#app').innerHTML = `
+    <div class="demo-banner">Versione demo – i dati restano solo in questo browser. Login e pagamenti sono simulati.</div>
+    <header class="top"><div class="in">
+      <a class="logo" href="#calendario"><span class="mark">CF</span><span>CrossFit Locarno<small>App membri</small></span></a>
+      <span class="sp"></span>
+      ${u ? `<button class="iconbtn" onclick="go('#notifiche')" aria-label="Notifiche">${I.bell}${unread ? `<span class="badge">${unread}</span>` : ''}</button>
+             <button class="avatar" onclick="UI.menu=!UI.menu;render()" aria-label="Menu">${esc(initials(u.name))}</button>`
+          : `<a class="btn sm" href="#login">Accedi</a>`}
+    </div>
+    ${UI.menu && u ? `<div class="menu">
+      <div style="padding:10px 12px"><b>${esc(u.name)}</b><div class="small mute">${esc(u.email)} · ${({athlete:'Atleta',coach:'Coach',owner:'Proprietaria'})[u.role]}</div></div>
+      <a href="#account" onclick="UI.menu=false">Il mio account</a>
+      <a href="#abbonamento" onclick="UI.menu=false">Abbonamento e pagamenti</a>
+      ${isStaff(u) ? `<a href="#coach" onclick="UI.menu=false">Vista coach</a>` : ''}
+      <button onclick="UI.menu=false;api.logout();go('#calendario');render()">Esci</button>
+    </div>` : ''}
+    </header>
+    <main class="wrap">${offerBanner(u)}${view(u)}</main>
+    <nav class="bottom"><div class="in">${tabs.map(([r,l,ic]) => `<a href="#${r}" class="${route === r || (r === 'account' && ['login','abbonamento','notifiche'].includes(route)) ? 'on' : ''}">${ic}<span>${l}</span></a>`).join('')}</div></nav>`;
+  afterRender();
+}
+let afterFns = [];
+function afterRender(){ const f = afterFns; afterFns = []; f.forEach(fn => fn());
+  document.querySelectorAll('.days').forEach(s => { const on = s.querySelector('.day.on'); if (on) s.scrollLeft = on.offsetLeft - s.clientWidth / 2 + on.offsetWidth / 2; }); }
+
+/* ---------- INSTALLAZIONE (PWA) ---------- */
+let installEvt = null;
+const inFrame = (() => { try { return window.self !== window.top; } catch(e){ return true; } })();
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /android/i.test(navigator.userAgent);
+const lsGet = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+const lsSet = (k,v) => { try { localStorage.setItem(k, v); } catch(e){} };
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; render(); });
+window.addEventListener('appinstalled', () => { installEvt = null; lsSet('cfl_install_done','1'); toast('App installata sulla schermata Home'); render(); });
+function installBanner(){
+  if (inFrame || standalone() || lsGet('cfl_install_dismiss') || lsGet('cfl_install_done')) return '';
+  if (!installEvt && !isIOS && !isAndroid) return '';
+  return `<div class="install"><img src="icons/icon-192.png" alt=""><div style="flex:1;min-width:0"><b>Installa l'app</b><div class="small mute">Un'icona sulla Home: prenoti in un tocco.</div></div><button class="btn sm" onclick="doInstall()">Installa</button><button class="iconbtn" style="width:30px;height:30px;font-size:12px" aria-label="Chiudi" onclick="lsSet('cfl_install_dismiss','1');render()">✕</button></div>`;
+}
+function doInstall(){ if (installEvt){ installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; render(); }); return; } installHelp(); }
+const SHARE_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-3px"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+function installHelp(){
+  const ios = `<h3 style="margin-top:6px">iPhone / iPad</h3><ol class="steps">
+      <li><span>Apri questa pagina in <b>Safari</b>.</span></li>
+      <li><span>Tocca <b>Condividi</b> ${SHARE_ICON} nella barra in basso (in alto su iPad).</span></li>
+      <li><span>Scorri e tocca <b>Aggiungi alla schermata Home</b>.</span></li>
+      <li><span>Tocca <b>Aggiungi</b>: l'icona CF Locarno compare sulla Home.</span></li></ol>`;
+  const and = `<h3 style="margin-top:6px">Android</h3><ol class="steps">
+      <li><span>Apri questa pagina in <b>Chrome</b>.</span></li>
+      <li><span>Tocca il menu <b>⋮</b> in alto a destra.</span></li>
+      <li><span>Scegli <b>Installa app</b> (o <b>Aggiungi a schermata Home</b>).</span></li>
+      <li><span>Conferma con <b>Installa</b>.</span></li></ol>`;
+  modal(`<div class="row"><h2 style="flex:1">Installa l'app</h2><button class="iconbtn" onclick="closeModal()">✕</button></div>
+    <p class="small mute">Si installa dal browser, senza App Store e senza aggiornamenti da scaricare: si apre a tutto schermo come una normale app.</p>
+    ${isAndroid ? and + ios : ios + and}`);
+}
+
+/* ---------- CALENDARIO ---------- */
+function dayStrip(sel, onPick, from = -1, n = 9, markWod = false){
+  const t = today(); let h = '';
+  for (let i = from; i < from + n; i++){
+    const d = addDays(t, i); const closed = markWod ? !DB.wods[d] : !sessionsFor(d).length;
+    h += `<button class="day ${d === sel ? 'on' : ''} ${d === t ? 'today' : ''} ${closed ? 'closed' : ''}" onclick="${onPick}('${d}')">
+      <span>${parseISO(d).toLocaleDateString('it-CH',{weekday:'short'}).replace('.','')}</span><b>${parseISO(d).getDate()}</b></button>`;
+  }
+  return `<div class="days">${h}</div>`;
+}
+function pickDay(d){ UI.day = d; render(); }
+function vCalendar(u){
+  const st = subState(u), list = sessionsFor(UI.day);
+  let alert = '';
+  if (!u) alert = `<div class="card row"><span>${I.lock}</span><div style="flex:1"><b>Accedi per prenotare</b><div class="small mute">Calendario e WOD sono visibili a tutti.</div></div><a class="btn sm" href="#login">Accedi</a></div>`;
+  else if (!st.ok) alert = `<div class="card row" style="border-color:rgba(245,166,35,.5)"><div style="flex:1"><b>${esc(st.text)}</b><div class="small mute">Per prenotare serve un abbonamento valido.</div></div><a class="btn sm warn" href="#abbonamento">${st.code === 'pending' ? 'Dettagli' : 'Rinnova'}</a></div>`;
+  const maxDay = addDays(today(), DB.settings.bookAheadDays);
+  return `
+    ${installBanner()}
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>Classi</h2>${u && st.ok ? `<span class="pill ok">${esc(st.text)}</span>` : ''}</div>
+    ${dayStrip(UI.day, 'pickDay', -1, DB.settings.bookAheadDays + 2)}
+    <div class="mute small" style="text-transform:capitalize;margin:2px 0 6px">${fmtDay(UI.day)}</div>
+    ${alert}
+    ${list.length ? list.map(s => sessionRow(s, u, maxDay)).join('') : `<div class="card empty">Nessuna classe in programma.<br><span class="small">Il box è chiuso la domenica.</span></div>`}
+    ${DB.wods[UI.day] ? `<a class="card row" href="#wod" onclick="UI.wodDay='${UI.day}'" style="text-decoration:none"><div style="flex:1"><div class="section-label" style="margin:0 0 2px">WOD del giorno</div><b style="font-size:17px">${esc(DB.wods[UI.day].title)}</b> <span class="mute small">· ${WOD_TYPES[DB.wods[UI.day].type]}</span></div><span class="mute">›</span></a>` : ''}`;
+}
+function sessionRow(s, u, maxDay){
+  const mine = u && s.booked.includes(u.id), wpos = u ? s.waiting.indexOf(u.id) + 1 : 0;
+  const past = startOf(s.date, s.time) < new Date(), full = taken(s) >= s.capacity, offer = u && s.offers.find(o => o.userId === u.id && o.expires > Date.now());
+  const pct = Math.min(100, s.booked.length / s.capacity * 100);
+  let action;
+  const st0 = startOf(s.date, s.time).getTime(), nowT = Date.now(), att = (DB.attendance[s.id] || {})[u ? u.id : ''];
+  const canCheck = mine && !s.cancelled && nowT > st0 - 30*60e3 && nowT < st0 + s.dur*60e3;
+  if (s.cancelled) action = `<span class="pill bad">Annullata</span>`;
+  else if (offer) action = `<button class="btn sm ok" onclick="event.stopPropagation();doAccept('${s.id}')">Conferma <span data-exp="${offer.expires}">${left(offer.expires - Date.now())}</span></button>`;
+  else if (mine && att === 'present') action = `<span class="pill ok">Presente</span>`;
+  else if (past) action = mine && att === 'absent' ? `<span class="pill bad">Assente</span>` : `<span class="pill">Conclusa</span>`;
+  else if (mine) action = `<button class="btn sm ghost" onclick="event.stopPropagation();doCancel('${s.id}')">Annulla</button>`;
+  else if (wpos) action = `<button class="btn sm ghost" onclick="event.stopPropagation();doCancel('${s.id}')">Esci (${wpos}°)</button>`;
+  else if (s.date > maxDay) action = `<span class="pill">Apre più avanti</span>`;
+  else if (full) action = `<button class="btn sm warn" onclick="event.stopPropagation();doBook('${s.id}')">Lista d'attesa</button>`;
+  else action = `<button class="btn sm" onclick="event.stopPropagation();doBook('${s.id}')">Prenota</button>`;
+  return `<div class="session ${mine ? 'mine' : ''} ${wpos ? 'wait' : ''} ${s.cancelled ? 'cancelled' : ''}" onclick="sessionDetail('${s.id}')">
+    <div class="t">${s.time}</div>
+    <div class="info"><div class="name">${esc(s.type)} ${mine ? '<span class="pill ok">Iscritto</span>' : ''}${wpos ? `<span class="pill warn">Attesa ${wpos}°</span>` : ''}</div>
+      <div class="small mute">${s.dur !== 60 ? s.dur + '′ · ' : ''}${s.booked.length}/${s.capacity} iscritti${s.offers.length ? ` · ${s.offers.length} da confermare` : ''}${s.waiting.length ? ` · ${s.waiting.length} in attesa` : ''}${s.note ? ' · ' + esc(s.note) : ''}</div>
+      <div class="bar"><i class="${full ? 'full' : pct >= 70 ? 'most' : ''}" style="width:${pct}%"></i></div></div>
+    ${action}</div>`;
+}
+function doBook(id){ const u = me(); if (!u){ toast('Accedi per prenotare', true); go('#login'); return; }
+  attempt(() => api.book(id), r => r === 'booked' ? 'Prenotazione confermata 💪' : `Classe piena: sei in lista d'attesa (${findSession(id).waiting.indexOf(u.id)+1}°)`); closeModal(); }
+const checkinUrl = () => (DB.settings.appUrl || location.href.split('#')[0]) + '#checkin-' + DB.settings.checkinToken;
+function currentClassFor(u){ const now = Date.now(); return sessionsFor(today()).filter(s => !s.cancelled && s.booked.includes(u.id)).find(s => { const st = startOf(s.date, s.time).getTime(); return now >= st - 45*60e3 && now <= st + s.dur*60e3; }); }
+function offerBanner(u){ return myOffers(u).map(o => { const s = findSession(o.id); return s ? `<div class="card" style="border-color:var(--ok);background:linear-gradient(135deg,#06331f,#17171b)">
+  <div class="row"><div style="flex:1"><b style="font-size:16px">🔔 Si è liberato un posto!</b><div class="small" style="text-transform:capitalize">${esc(s.type)} · ${fmtDay(s.date)} · ${s.time}</div></div><div style="text-align:right"><div class="small mute">scade tra</div><b style="font-size:20px" data-exp="${o.expires}">${left(o.expires - Date.now())}</b></div></div>
+  <div class="grid2" style="margin-top:10px"><button class="btn ghost" onclick="doDecline('${o.id}')">Rinuncio</button><button class="btn ok" onclick="doAccept('${o.id}')">Confermo il posto</button></div></div>` : ''; }).join(''); }
+function doAccept(id){ attempt(() => api.acceptOffer(id), 'Posto confermato 💪'); }
+function doDecline(id){ ask('Rinunciare al posto? Passerà al prossimo in lista.', () => attempt(() => api.declineOffer(id), 'Hai rinunciato al posto'), 'Rinuncio'); }
+function doCancel(id){ const s = findSession(id), u = me(); const w = s.waiting.includes(u.id);
+  ask(w ? "Uscire dalla lista d'attesa?" : `Annullare la prenotazione delle ${s.time}?`, () => attempt(() => api.cancel(id), r => r === 'left' ? "Sei uscito dalla lista d'attesa" : 'Prenotazione annullata'), w ? 'Esci' : 'Annulla prenotazione'); }
+function sessionDetail(id){
+  const s = findSession(id), u = me(), staff = isStaff(u);
+  const mine = u && s.booked.includes(u.id), wpos = u ? s.waiting.indexOf(u.id) + 1 : 0;
+  modal(`<div class="row"><div style="flex:1"><div class="mute small" style="text-transform:capitalize">${fmtDay(s.date)}</div><h2 style="font-size:24px">${s.time} · ${esc(s.type)}</h2><div class="small mute">Durata ${s.dur}′ · fine alle ${(() => { const e = new Date(startOf(s.date, s.time).getTime() + s.dur * 60e3); return pad(e.getHours()) + ':' + pad(e.getMinutes()); })()}</div></div><button class="iconbtn" onclick="closeModal()">✕</button></div>
+    <div class="grid2" style="margin-top:12px"><div class="stat"><div class="k">Iscritti</div><div class="v">${s.booked.length}/${s.capacity}</div></div><div class="stat"><div class="k">Lista d'attesa</div><div class="v">${s.waiting.length}</div></div></div>
+    <div class="section-label">Iscritti</div>
+    <div class="names">${s.booked.length ? s.booked.map(x => { const p = userById(x); return `<span>${esc(staff ? p.name : displayName(p))}${(DB.trials[s.id] || []).includes(x) ? ' · prova' : ''}${staff ? ` <a href="#" onclick="event.preventDefault();staffRemove('${s.id}','${x}')" class="mute">✕</a>` : ''}</span>`; }).join('') : '<span class="mute">Nessuno ancora</span>'}</div>
+    ${s.offers.length ? `<div class="section-label">Posto offerto, in attesa di conferma</div><div class="names">${s.offers.map(o => `<span>${esc(staff ? userById(o.userId).name : displayName(userById(o.userId)))} · scade <span data-exp="${o.expires}">${left(o.expires - Date.now())}</span></span>`).join('')}</div>` : ''}
+    ${s.waiting.length ? `<div class="section-label">In attesa (ordine di arrivo)</div><div class="names">${s.waiting.map((x,i) => `<span>${i+1}. ${esc(staff ? userById(x).name : displayName(userById(x)))}${staff ? ` <a href="#" onclick="event.preventDefault();staffRemove('${s.id}','${x}')" class="mute">✕</a>` : ''}</span>`).join('')}</div>` : ''}
+    ${staff && s.booked.length && startOf(s.date, s.time) - Date.now() < 30*60e3 ? attendanceBlock(s) : ''}
+    <p class="small mute" style="margin-top:14px">Lista d'attesa first come, first served: quando si libera un posto, il primo in lista riceve una notifica e ha ${DB.settings.offerMin} minuti per confermare; se non conferma, il posto passa al successivo. Annullamento possibile fino a ${DB.settings.cancelLimitMin}′ prima.</p>
+    <div style="margin-top:10px">${s.cancelled || startOf(s.date,s.time) < new Date() ? '' : mine || wpos ? `<button class="btn block ghost" onclick="doCancel('${s.id}')">${mine ? 'Annulla prenotazione' : "Esci dalla lista d'attesa"}</button>` : `<button class="btn block ${taken(s) >= s.capacity ? 'warn' : ''}" onclick="doBook('${s.id}')">${taken(s) >= s.capacity ? "Mettiti in lista d'attesa" : 'Prenota il posto'}</button>`}</div>`);
+}
+function qrPdf(){
+  const pdf = new Pdf(), m = QR.encode(checkinUrl()), n = m.length, size = 380, cell = size / n, x0 = (595 - size) / 2, y0 = 250;
+  pdf.rect(0, 0, 595, 150, [0.05,0.05,0.06]).rect(257, 32, 80, 80, [0.89,0,0.17]).text(297, 84, 'CF', { size:32, bold:true, align:'center', color:[1,1,1] });
+  pdf.text(297.5, 200, 'Sei arrivato?', { size:34, bold:true, align:'center' }).text(297.5, 232, "Inquadra il QR con la fotocamera e tocca I'M IN", { size:14, align:'center', color:[0.35,0.35,0.4] });
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) pdf.rect(x0 + x * cell, y0 + y * cell, cell + 0.3, cell + 0.3, [0,0,0]);
+  pdf.text(297.5, y0 + size + 40, 'Telefono dimenticato? Dillo a Simona prima della classe.', { size:12, align:'center', color:[0.35,0.35,0.4] });
+  pdf.text(297.5, 800, 'CrossFit Locarno · ' + BOX.address, { size:9, align:'center', color:[0.5,0.5,0.55] });
+  saveFile('QR_presenze_CrossFit_Locarno.pdf', pdf.blob());
+}
+function vCheckin(u, token){
+  const valid = token === DB.settings.checkinToken, res = UI.checkinRes;
+  let body;
+  if (!valid) body = `<div class="empty" style="color:var(--text)"><b style="font-size:18px">QR non valido</b><p class="mute">Questo QR non è più attivo. Chiedi a Simona.</p></div>`;
+  else if (!u) body = `<p class="mute" style="text-align:center">Accedi una volta: la prossima volta basterà un tocco.</p>
+    <form onsubmit="event.preventDefault();attempt(()=>api.login($('#ci_e').value,$('#ci_p').value));render()"><input id="ci_e" type="email" placeholder="Email" autocomplete="email" required style="margin-bottom:8px"><input id="ci_p" type="password" placeholder="Password" autocomplete="current-password" required><button class="btn block" style="margin-top:12px">Accedi</button></form>`;
+  else if (res && res.ok) body = `<div style="text-align:center"><div style="width:120px;height:120px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:10px auto;font-size:60px">✓</div>
+    <h2>Presenza confermata</h2><p class="mute">${esc(res.type)} delle ${res.time} · ${res.at}</p><p style="font-size:18px">Buon allenamento, ${esc(first(u.name))}! 💪</p></div>`;
+  else if (res && !res.ok) body = `<div style="text-align:center"><h2 style="margin-top:10px">Nessuna classe adesso</h2><p class="mute">Non risulti iscritto a una classe in corso o che inizia entro 45 minuti. Se hai prenotato, dillo a Simona: ti segna lei.</p><a class="btn ghost" href="#calendario" onclick="UI.checkinRes=null">Vai al calendario</a></div>`;
+  else { const c = currentClassFor(u); body = `<p style="text-align:center;margin:0">Ciao <b>${esc(first(u.name))}</b>${c ? ` · ${esc(c.type)} delle ${c.time}` : ''}</p>
+    <button onclick="doImIn('${esc(token)}')" style="display:block;margin:28px auto;width:220px;height:220px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:44px;font-weight:900;letter-spacing:.04em;box-shadow:0 0 0 12px rgba(228,0,43,.18),0 0 0 26px rgba(228,0,43,.08)">I'M IN</button>`; }
+  return `<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;background:radial-gradient(circle at 50% 30%,#2a0009,#0d0d0f 70%)">
+    <div class="logo" style="flex-direction:column;gap:12px"><span class="mark" style="width:64px;height:64px;font-size:24px;border-radius:16px">CF</span><span style="font-size:18px;text-align:center">CrossFit Locarno</span></div>
+    <div style="width:100%;max-width:360px;margin-top:24px">${body}</div></div>`;
+}
+function doImIn(token){ try { const s = api.checkInQR(token); UI.checkinRes = s ? { ok:true, type:s.type, time:s.time, at:new Date().toLocaleTimeString('it-CH',{hour:'2-digit',minute:'2-digit'}) } : { ok:false }; } catch(e){ toast(e.message, true); } render(); }
+function attendanceBlock(s){
+  const a = DB.attendance[s.id] || {}, rule = DB.settings.noShow === 'fee' ? `penalità ${chf(DB.settings.noShowFee)}` : DB.settings.noShow === 'skip' ? `prenotazioni sospese ${DB.settings.noShowBlockH} h` : 'nessuna penalità';
+  const started = Date.now() > startOf(s.date, s.time).getTime(), todo = s.booked.filter(x => !a[x]).length;
+  return `<div class="section-label">Presenze <span style="text-transform:none;letter-spacing:0;font-weight:400">· assente = ${rule}</span></div>
+    <p class="small mute" style="margin:0 0 6px">Chi scansiona il QR alla lavagna e tocca "I'M IN" risulta presente da solo. Chi ha dimenticato il telefono: segnalo qui come Presente.</p>
+    <div class="list">${s.booked.map(x => { const st = a[x]; return `<div class="it"><span style="flex:1">${esc(userById(x).name)}${(DB.checkins || {})[s.id + '|' + x] ? ' <span class="pill ok">check-in</span>' : ''}${(DB.trials[s.id] || []).includes(x) ? ' <span class="pill">Prova</span>' : ''}</span>
+      <div class="seg" style="width:190px"><button type="button" class="${st === 'present' ? 'on n' : ''}" onclick="api.setAttendance('${s.id}','${x}','present');sessionDetail('${s.id}')">Presente</button><button type="button" class="${st === 'absent' ? 'on rx' : ''}" onclick="api.setAttendance('${s.id}','${x}','absent');toast('Assenza registrata');sessionDetail('${s.id}')">Assente</button></div></div>`; }).join('')}</div>
+    ${started && todo ? `<button class="btn block dark" style="margin-top:10px" onclick="ask('Segnare come assenti i ${todo} iscritti senza check-in?',()=>{const n=api.markNoShows('${s.id}');toast(n+' assenze registrate');sessionDetail('${s.id}')},'Segna assenti')">Segna assenti i ${todo} senza check-in</button>` : ''}`;
+}
+function staffRemove(id, x){ ask('Rimuovere ' + userById(x).name + ' dalla classe?', () => { api.removeFromClass(id, x); toast('Atleta rimosso'); render(); sessionDetail(id); }, 'Rimuovi'); }
+
+/* ---------- WOD ---------- */
+function pickWodDay(d){ UI.wodDay = d; render(); }
+function vWod(u){
+  const w = DB.wods[UI.wodDay];
+  const mine = u && DB.results.find(r => r.userId === u.id && r.date === UI.wodDay);
+  const canLog = u && w && UI.wodDay <= today();
+  return `<h2 style="margin-bottom:6px">WOD</h2>
+    ${dayStrip(UI.wodDay, 'pickWodDay', -6, 9, true)}
+    ${!w ? `<div class="card empty">Nessun WOD pubblicato per ${fmtDay(UI.wodDay)}.</div>` : `
+    <div class="hero" style="margin-top:6px">
+      <div class="mute small" style="text-transform:capitalize">${fmtDay(UI.wodDay)}</div>
+      <div class="wod-title" style="margin:4px 0 8px">${esc(w.title)}</div>
+      <div class="row" style="flex-wrap:wrap;gap:6px"><span class="pill">${WOD_TYPES[w.type]}</span>${w.cap ? `<span class="pill">Time cap ${w.cap}′</span>` : ''}</div>
+    </div>
+    ${w.strength ? `<div class="card"><div class="section-label" style="margin-top:0">Parte A · Riscaldamento / Forza</div><div class="wod-body">${esc(w.strength)}</div></div>` : ''}
+    <div class="card"><div class="row"><span class="pill rx">RX</span></div><div class="wod-body" style="margin-top:8px">${esc(w.rx)}</div>
+      <div class="hr"></div><div class="row"><span class="pill sc">Scaled</span></div><div class="wod-body" style="margin-top:8px">${esc(w.scaled)}</div>
+      ${w.notes ? `<div class="hr"></div><div class="small mute">${esc(w.notes)}</div>` : ''}</div>
+    ${mine ? `<div class="card row" style="border-color:var(--ok)"><div style="flex:1"><div class="section-label" style="margin:0">Il tuo risultato</div><b style="font-size:20px">${esc(mine.display)}</b> <span class="pill ${mine.div === 'RX' ? 'rx' : 'sc'}">${mine.div}</span></div><button class="btn sm ghost" onclick="logResult()">Modifica</button></div>` : ''}
+    <div class="grid2">
+      ${canLog ? `<button class="btn block" onclick="logResult()">${mine ? 'Aggiorna risultato' : 'Registra risultato'}</button>` : u ? `<button class="btn block" disabled>Registrazione dal giorno del WOD</button>` : `<a class="btn block" href="#login">Accedi per registrare</a>`}
+      <a class="btn block dark" href="#classifica" onclick="UI.lbDay='${UI.wodDay}'">Classifica</a>
+    </div>`}`;
+}
+function scoreInputs(type, v = {}, prefix = 's'){
+  if (type === 'time') return `<div class="grid2"><div><label>Minuti</label><input id="${prefix}_min" type="number" inputmode="numeric" min="0" value="${v.min ?? ''}"></div><div><label>Secondi</label><input id="${prefix}_sec" type="number" inputmode="numeric" min="0" max="59" value="${v.sec ?? ''}"></div></div>
+    <label class="chk"><input id="${prefix}_capped" type="checkbox" ${v.capped ? 'checked' : ''} onchange="document.getElementById('${prefix}_capbox').style.display=this.checked?'block':'none'"> Non ho finito entro il time cap</label>
+    <div id="${prefix}_capbox" style="display:${v.capped ? 'block' : 'none'}"><label>Ripetizioni completate</label><input id="${prefix}_reps" type="number" inputmode="numeric" min="0" value="${v.reps ?? ''}"></div>`;
+  if (type === 'amrap') return `<div class="grid2"><div><label>Round completi</label><input id="${prefix}_rounds" type="number" inputmode="numeric" min="0" value="${v.rounds ?? ''}"></div><div><label>Ripetizioni extra</label><input id="${prefix}_reps" type="number" inputmode="numeric" min="0" value="${v.reps ?? ''}"></div></div>`;
+  if (type === 'load') return `<label>Carico (kg)</label><input id="${prefix}_kg" type="number" inputmode="decimal" step="0.5" min="0" value="${v.kg ?? ''}">`;
+  return `<label>Ripetizioni totali</label><input id="${prefix}_reps" type="number" inputmode="numeric" min="0" value="${v.reps ?? ''}">`;
+}
+function readScore(type, prefix = 's'){
+  const g = k => { const el = document.getElementById(prefix + '_' + k); return el ? (el.type === 'checkbox' ? el.checked : el.value) : undefined; };
+  if (type === 'time') return { min:g('min'), sec:g('sec'), capped:g('capped'), reps:g('reps') };
+  if (type === 'amrap') return { rounds:g('rounds'), reps:g('reps') };
+  if (type === 'load') return { kg:g('kg') };
+  return { reps:g('reps') };
+}
+function divSeg(key){ return `<div class="seg">${['RX','Scaled'].map(d => `<button type="button" class="${UI[key] === d ? 'on ' + (d === 'RX' ? 'rx' : 'sc') : ''}" onclick="UI['${key}']='${d}';this.parentNode.querySelectorAll('button').forEach(b=>b.className='');this.className='on ${d === 'RX' ? 'rx' : 'sc'}'">${d}</button>`).join('')}</div>`; }
+function logResult(){
+  const u = me(), w = DB.wods[UI.wodDay], mine = DB.results.find(r => r.userId === u.id && r.date === UI.wodDay);
+  UI.resDiv = mine ? mine.div : 'RX';
+  modal(`<div class="row"><h2 style="flex:1">${esc(w.title)}</h2><button class="iconbtn" onclick="closeModal()">✕</button></div>
+    <div class="mute small">${WOD_TYPES[w.type]}${w.cap ? ' · cap ' + w.cap + '′' : ''}</div>
+    <label>Versione</label>${divSeg('resDiv')}
+    ${scoreInputs(w.type, mine ? mine.raw : {})}
+    <label>Note (facoltative)</label><input id="s_notes" placeholder="es. pull-up con banda verde" value="${esc(mine?.notes || '')}">
+    <div class="grid2" style="margin-top:16px">${mine ? `<button class="btn ghost" onclick="ask('Eliminare il risultato?',()=>{api.deleteResult('${mine.id}');closeModal();render();})">Elimina</button>` : '<span></span>'}<button class="btn" onclick="submitResult()">Salva</button></div>`);
+}
+function submitResult(){ const w = DB.wods[UI.wodDay]; attempt(() => { api.saveResult(UI.wodDay, UI.resDiv, readScore(w.type), $('#s_notes').value); closeModal(); }, 'Risultato salvato – controlla la classifica!'); }
+
+/* ---------- CLASSIFICA ---------- */
+function ranked(list){ const out = []; list.sort((a,b) => a.key - b.key).forEach((r,i) => { const prev = out[i-1]; out.push({ ...r, rank: prev && prev.key === r.key ? prev.rank : i + 1 }); }); return out; }
+function lbTable(rows, u, extra){
+  if (!rows.length) return `<div class="empty">Ancora nessun risultato in questa categoria.</div>`;
+  return `<table class="lb">${rows.map(r => { const p = userById(r.userId); return `<tr class="${u && r.userId === u.id ? 'me' : ''}">
+    <td class="rk">${r.rank <= 3 ? `<span class="medal m${r.rank}">${r.rank}</span>` : r.rank}</td>
+    <td><b>${esc(staffView() ? p.name : displayName(p))}</b>${extra ? extra(r) : r.notes ? `<div class="small mute">${esc(r.notes)}</div>` : ''}</td>
+    <td class="sc">${esc(r.display)}</td></tr>`; }).join('')}</table>`;
+}
+function vLeaderboard(u){
+  const day = UI.lbDay || today(); const w = DB.wods[day];
+  const all = DB.results.filter(r => r.date === day);
+  const bySex = () => true;
+  const rows = ranked(all.filter(r => r.div === UI.lbDiv && bySex(r)));
+  const cnt = d => all.filter(r => r.div === d && bySex(r)).length;
+  return `<h2 style="margin-bottom:6px">Classifica</h2>
+    ${dayStrip(day, 'pickLbDay', -6, 7, true)}
+    ${!w ? `<div class="card empty">Nessun WOD per questo giorno.</div>` : `
+    <div class="card tight row"><div style="flex:1"><div class="mute small" style="text-transform:capitalize">${fmtDay(day)}</div><b style="font-size:18px">${esc(w.title)}</b> <span class="mute small">· ${WOD_TYPES[w.type]}</span></div>
+      ${u && day <= today() ? `<button class="btn sm" onclick="UI.wodDay='${day}';logResult()">+ Risultato</button>` : ''}</div>
+    <div class="tabs rxsc">${['RX','Scaled'].map(d => `<button class="${UI.lbDiv === d ? 'on ' + (d === 'RX' ? 'rx' : 'sc') : ''}" onclick="UI.lbDiv='${d}';render()">${d} (${cnt(d)})</button>`).join('')}</div>
+    <div class="card">${lbTable(rows, u)}</div>
+    <p class="small mute">Ordinamento automatico in base al tipo di WOD: tempo più basso, più round/ripetizioni o carico più alto. Chi non chiude entro il time cap si classifica dopo chi ha finito, in base alle ripetizioni.</p>`}`;
+}
+function pickLbDay(d){ UI.lbDay = d; render(); }
+
+/* ---------- PROGRESSI ---------- */
+function lineChart(series, fmt, opt = {}){
+  const W = 340, H = 180, P = { l:38, r:12, t:12, b:24 };
+  const pts = series.flatMap(s => s.points); if (!pts.length) return '<div class="empty">Nessun dato da mostrare.</div>';
+  const xs = pts.map(p => parseISO(p.x).getTime()), ys = pts.map(p => p.y);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x0 === x1){ x0 -= 864e5*15; x1 += 864e5*15; }
+  let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad_ = (y1 - y0) * 0.15 || Math.max(1, y1 * 0.05); y0 -= pad_; y1 += pad_;
+  const X = x => P.l + (parseISO(x).getTime() - x0) / (x1 - x0) * (W - P.l - P.r);
+  const Y = y => opt.invert ? P.t + (y - y0) / (y1 - y0) * (H - P.t - P.b) : H - P.b - (y - y0) / (y1 - y0) * (H - P.t - P.b);
+  const grid = [0, .5, 1].map(f => { const v = y0 + (y1 - y0) * f; const yy = Y(v); return `<line x1="${P.l}" x2="${W-P.r}" y1="${yy}" y2="${yy}" stroke="#2c2c34"/><text x="${P.l-6}" y="${yy+4}" fill="#9a9aa6" font-size="10" text-anchor="end">${fmt(v)}</text>`; }).join('');
+  const xl = [x0, x1].map((t,i) => `<text x="${i ? W-P.r : P.l}" y="${H-6}" fill="#9a9aa6" font-size="10" text-anchor="${i ? 'end' : 'start'}">${new Date(t).toLocaleDateString('it-CH',{month:'short',year:'2-digit'})}</text>`).join('');
+  const lines = series.map(s => { const p = s.points.slice().sort((a,b) => a.x.localeCompare(b.x)); const d = p.map((q,i) => (i ? 'L' : 'M') + X(q.x).toFixed(1) + ' ' + Y(q.y).toFixed(1)).join(' ');
+    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${p.map(q => `<circle cx="${X(q.x).toFixed(1)}" cy="${Y(q.y).toFixed(1)}" r="3.5" fill="${s.color}" stroke="#17171b" stroke-width="1.5"><title>${fmtShort(q.x)}: ${fmt(q.y)}</title></circle>`).join('')}`; }).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${grid}${xl}${lines}</svg>
+    ${series.length > 1 ? `<div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>` : ''}`;
+}
+function bestPerDate(list){ const m = {}; list.forEach(l => { if (!m[l.date] || l.kg > m[l.date]) m[l.date] = l.kg; }); return Object.entries(m).map(([x,y]) => ({ x, y })); }
+function liftRank(lift, rm, userId){
+  const best = {}; DB.lifts.filter(l => l.lift === lift && l.rm === rm).forEach(l => { const g = userById(l.userId).gender; best[l.userId] = Math.max(best[l.userId] || 0, l.kg); });
+  const u = userById(userId); const same = Object.entries(best).filter(([id]) => userById(id).gender === u.gender).sort((a,b) => b[1] - a[1]);
+  const pos = same.findIndex(([id]) => id === userId) + 1; return { pos, of: same.length, top: same[0] ? same[0][1] : 0 };
+}
+function vProgress(u){
+  if (!u) return `<h2>Progressi</h2><div class="card empty">${I.lock}<p>Accedi per registrare PR, benchmark e vedere i tuoi grafici di crescita.</p><a class="btn" href="#login">Accedi</a></div>`;
+  const tabs = `<div class="tabs" style="margin:8px 0 4px">${[['lifts','Sollevamenti'],['bench','Benchmark'],['wods','Storico WOD']].map(([k,l]) => `<button class="${UI.progTab === k ? 'on' : ''}" onclick="UI.progTab='${k}';render()">${l}</button>`).join('')}</div>`;
+  const myRes = DB.results.filter(r => r.userId === u.id);
+  const monthAgo = addDays(today(), -30);
+  const myLifts = DB.lifts.filter(l => l.userId === u.id);
+  const prs = new Set(); LIFTS.forEach(l => [1,3,5].forEach(rm => { const x = myLifts.filter(q => q.lift === l && q.rm === rm); if (x.length) prs.add(l+rm); }));
+  const head = `<h2>Progressi</h2>
+    <div class="grid3" style="margin-top:10px"><div class="stat"><div class="k">WOD 30 gg</div><div class="v">${myRes.filter(r => r.date >= monthAgo).length}</div></div>
+    <div class="stat"><div class="k">% RX</div><div class="v">${myRes.length ? Math.round(myRes.filter(r => r.div === 'RX').length / myRes.length * 100) : 0}%</div></div>
+    <div class="stat"><div class="k">PR registrati</div><div class="v">${prs.size}</div></div></div>${tabs}`;
+  if (UI.progTab === 'bench') return head + vBench(u);
+  if (UI.progTab === 'wods') return head + `<div class="card list">${myRes.length ? myRes.sort((a,b) => b.date.localeCompare(a.date)).map(r => `<div class="it"><div style="flex:1"><b>${esc(DB.wods[r.date]?.title || 'WOD')}</b><div class="small mute">${fmtShort(r.date)}${r.notes ? ' · ' + esc(r.notes) : ''}</div></div><span class="pill ${r.div === 'RX' ? 'rx' : 'sc'}">${r.div}</span><b>${esc(r.display)}</b></div>`).join('') : '<div class="empty">Nessun WOD registrato. Inizia dalla pagina WOD.</div>'}</div>`;
+  // sollevamenti
+  const sel = myLifts.filter(l => l.lift === UI.lift && l.rm === UI.rm);
+  const best = sel.length ? Math.max(...sel.map(l => l.kg)) : 0;
+  const rk = best ? liftRank(UI.lift, UI.rm, u.id) : null;
+  const series = [{ name:'Tu', color:'#e4002b', points:bestPerDate(sel) }];
+  if (UI.cmp){ const o = userById(UI.cmp); series.push({ name:displayName(o), color:'#3d8bfd', points:bestPerDate(DB.lifts.filter(l => l.userId === UI.cmp && l.lift === UI.lift && l.rm === UI.rm)) }); }
+  const others = [...new Set(DB.lifts.filter(l => l.lift === UI.lift && l.rm === UI.rm && l.userId !== u.id).map(l => l.userId))].map(userById).sort((a,b) => a.name.localeCompare(b.name));
+  return head + `
+    <div class="liftgrid">${LIFTS.map(l => { const x = myLifts.filter(q => q.lift === l && q.rm === UI.rm); const b = x.length ? Math.max(...x.map(q => q.kg)) : 0;
+      return `<button class="lift ${UI.lift === l ? 'on' : ''}" onclick="UI.lift='${l}';UI.cmp='';render()"><div class="n">${l}</div><div class="v">${b ? b + ' <span class="small mute">kg</span>' : '<span class="mute">—</span>'}</div></button>`; }).join('')}</div>
+    <div class="card">
+      <div class="row"><h3 style="flex:1">${esc(UI.lift)}</h3><div class="tabs" style="padding:3px">${[1,3,5].map(r => `<button class="${UI.rm === r ? 'on' : ''}" style="padding:5px 10px" onclick="UI.rm=${r};render()">${r}RM</button>`).join('')}</div></div>
+      <div class="grid3" style="margin:12px 0"><div class="stat"><div class="k">Il tuo PR</div><div class="v">${best || '—'}${best ? '<span class="small mute"> kg</span>' : ''}</div></div>
+        <div class="stat"><div class="k">Posizione box</div><div class="v">${rk ? rk.pos + '°' : '—'}<span class="small mute">${rk ? ' / ' + rk.of : ''}</span></div></div>
+        <div class="stat"><div class="k">Top box (${u.gender === 'F' ? 'donne' : 'uomini'})</div><div class="v">${rk ? rk.top : '—'}</div></div></div>
+      ${lineChart(series, v => Math.round(v) + '')}
+      <label>Confronta con</label><select onchange="UI.cmp=this.value;render()"><option value="">— nessuno —</option>${others.map(o => `<option value="${o.id}" ${UI.cmp === o.id ? 'selected' : ''}>${esc(displayName(o))}</option>`).join('')}</select>
+      <div class="hr"></div>
+      <h3>Nuovo ${UI.rm}RM</h3>
+      <div class="grid2"><div><label>Carico (kg)</label><input id="lift_kg" type="number" inputmode="decimal" step="0.5" placeholder="${best || ''}"></div><div><label>Data</label><input id="lift_date" type="date" value="${today()}" max="${today()}"></div></div>
+      <button class="btn block" style="margin-top:12px" onclick="saveLift()">Salva</button>
+      ${sel.length ? `<div class="section-label">Storico</div><div class="list">${sel.sort((a,b) => b.date.localeCompare(a.date)).map(l => `<div class="it"><span style="flex:1">${fmtShort(l.date)}</span>${l.kg === best ? '<span class="pill ok">PR</span>' : ''}<b>${l.kg} kg</b><button class="btn sm ghost" onclick="ask('Eliminare?',()=>{api.deleteLift('${l.id}');render()})">✕</button></div>`).join('')}</div>` : ''}
+    </div>`;
+}
+function saveLift(){ const kg = parseFloat($('#lift_kg').value); const myBest = Math.max(0, ...DB.lifts.filter(l => l.userId === me().id && l.lift === UI.lift && l.rm === UI.rm).map(l => l.kg));
+  attempt(() => api.addLift(UI.lift, UI.rm, kg, $('#lift_date').value || today()), kg > myBest ? `🎉 Nuovo PR: ${UI.lift} ${kg} kg!` : 'Salvato'); }
+function vBench(u){
+  const b = BENCHMARKS.find(x => x.name === UI.bench);
+  const mine = DB.bench.filter(x => x.userId === u.id && x.name === b.name);
+  const fmt = b.type === 'time' ? v => mmss(v) : b.type === 'amrap' ? v => Math.floor(v) + '+' + Math.round((v % 1) * 100) : v => Math.round(v) + '';
+  const best = ranked(mine.slice())[0];
+  const bestPer = {}; DB.bench.filter(x => x.name === b.name && x.div === UI.benchDiv).forEach(x => { if (!bestPer[x.userId] || x.key < bestPer[x.userId].key) bestPer[x.userId] = x; });
+  const board = ranked(Object.values(bestPer));
+  return `<div class="card">
+    <label style="margin-top:0">Benchmark</label><select onchange="UI.bench=this.value;render()">${BENCHMARKS.map(x => `<option ${x.name === b.name ? 'selected' : ''}>${x.name}</option>`).join('')}</select>
+    <p class="small mute">${esc(b.desc)}</p>
+    <div class="grid2"><div class="stat"><div class="k">Il tuo migliore</div><div class="v">${best ? esc(best.display) : '—'}</div></div><div class="stat"><div class="k">Tentativi</div><div class="v">${mine.length}</div></div></div>
+    <div style="margin-top:12px">${lineChart([{ name:'Tu', color:'#e4002b', points:mine.filter(x => x.plot != null).map(x => ({ x:x.date, y:x.plot })) }], fmt, { invert: b.type === 'time' })}</div>
+    ${b.type === 'time' ? '<div class="small mute">Grafico invertito: più in alto = tempo migliore.</div>' : ''}
+    <div class="hr"></div><h3>Nuovo tentativo</h3>
+    <label>Versione</label>${divSeg('benchDiv')}
+    ${scoreInputs(b.type, {}, 'b')}
+    <label>Data</label><input id="b_date" type="date" value="${today()}" max="${today()}">
+    <button class="btn block" style="margin-top:12px" onclick="saveBench()">Salva</button>
+    ${mine.length ? `<div class="section-label">I tuoi tentativi</div><div class="list">${mine.sort((a,c) => c.date.localeCompare(a.date)).map(x => `<div class="it"><span style="flex:1">${fmtShort(x.date)}</span><span class="pill ${x.div === 'RX' ? 'rx' : 'sc'}">${x.div}</span><b>${esc(x.display)}</b><button class="btn sm ghost" onclick="ask('Eliminare?',()=>{api.deleteBench('${x.id}');render()})">✕</button></div>`).join('')}</div>` : ''}
+  </div>
+  <div class="card"><div class="row"><h3 style="flex:1">Record del box · ${esc(b.name)}</h3></div>
+    <div class="tabs rxsc" style="margin:10px 0">${['RX','Scaled'].map(d => `<button class="${UI.benchDiv === d ? 'on ' + (d === 'RX' ? 'rx' : 'sc') : ''}" onclick="UI.benchDiv='${d}';render()">${d}</button>`).join('')}</div>
+    ${lbTable(board, u, r => `<div class="small mute">${fmtShort(r.date)}</div>`)}</div>`;
+}
+function saveBench(){ const b = BENCHMARKS.find(x => x.name === UI.bench); attempt(() => api.addBench(b.name, UI.benchDiv, readScore(b.type, 'b'), $('#b_date').value || today()), 'Benchmark salvato'); }
+
+/* ---------- ACCESSO ---------- */
+function vAuth(u){
+  if (u) return vAccount(u);
+  const L = UI.authTab === 'login';
+  return `<div style="max-width:420px;margin:10px auto">
+    <div class="hero" style="text-align:center"><div class="logo" style="justify-content:center"><span class="mark" style="width:46px;height:46px;font-size:18px">CF</span></div><h2 style="margin-top:12px">Area membri</h2><p class="mute small" style="margin:6px 0 0">Prenota le classi, registra i tuoi risultati e segui i tuoi progressi.</p></div>
+    <div class="tabs" style="margin-top:14px"><button class="${L ? 'on' : ''}" onclick="UI.authTab='login';render()">Accedi</button><button class="${!L ? 'on' : ''}" onclick="UI.authTab='reg';render()">Nuovo al box</button></div>
+    <div class="card">${L ? `
+      <form onsubmit="event.preventDefault();doLogin()">
+      <label>Email</label><input id="a_email" type="email" autocomplete="email" required>
+      <label>Password</label><input id="a_pass" type="password" autocomplete="current-password" required>
+      <button class="btn block" style="margin-top:16px">Accedi</button></form>
+      <p class="small" style="text-align:center"><a href="#" onclick="event.preventDefault();toast('Demo: in produzione arriva un link di reset via email')" class="mute">Password dimenticata?</a></p>
+      <div class="hr"></div>
+      <div class="small mute"><b>Account demo</b> (tocca per compilare)</div>
+      ${[['luca@example.ch','crossfit','Atleta con abbonamento'],['anna@example.ch','crossfit','Atleta con abbonamento scaduto'],['marco@crossfitlocarno.ch','coach','Coach'],['simona@crossfitlocarno.ch','CoachLocarno!','Proprietaria']].map(([e,p,l]) => `<button class="plan" style="padding:9px 12px" onclick="$('#a_email').value='${e}';$('#a_pass').value='${p}'"><div><b class="small">${l}</b><div class="small mute">${e}</div></div></button>`).join('')}`
+    : `<form onsubmit="event.preventDefault();doRegister()">
+      <label>Nome e cognome</label><input id="r_name" autocomplete="name" required>
+      <label>Email</label><input id="r_email" type="email" autocomplete="email" required>
+      <label>Password</label><input id="r_pass" type="password" autocomplete="new-password" minlength="6" required>
+      <label>La tua esperienza *</label>
+      <label class="chk"><input type="radio" name="r_exp" value="athlete" required> Sono già un atleta del box</label>
+      <label class="chk"><input type="radio" name="r_exp" value="first" required> Prima volta CrossFit</label>
+      <label>Sesso (per confrontare i massimali)</label><select id="r_gender"><option value="F">Donna</option><option value="M">Uomo</option></select>
+      <label>Codice voucher (facoltativo)</label><input id="r_voucher" placeholder="es. PROVA7" autocapitalize="characters" style="text-transform:uppercase">
+      <label class="chk"><input type="checkbox" required> Accetto le condizioni e l'informativa sulla privacy</label>
+      <button class="btn block" style="margin-top:8px">Crea account</button></form>
+      <div class="hr"></div>
+      <p class="small mute" style="margin:0">Prima volta? Dopo la registrazione puoi prenotare subito la tua lezione di prova gratuita.</p>`}
+    </div></div>`;
+}
+function doLogin(){ attempt(() => api.login($('#a_email').value, $('#a_pass').value), u => 'Ciao ' + first(u.name) + '!'); if (me()){ go('#calendario'); setTimeout(onboarding, 150); } }
+function doRegister(){ const code = $('#r_voucher').value.trim();
+  const exp = document.querySelector('input[name=r_exp]:checked');
+  attempt(() => api.register({ name:$('#r_name').value, email:$('#r_email').value, pass:$('#r_pass').value, gender:$('#r_gender').value, firstTimer: exp ? exp.value === 'first' : undefined }), 'Account creato');
+  if (!me()) return;
+  if (code){ let ok = false; try { const r = api.redeemVoucher(code); ok = !r.discount; toast(r.discount ? `Account creato – sconto ${r.v.value}% pronto al pagamento` : `Benvenuto! Voucher attivo: ${vDesc(r.v)}`); } catch(e){ toast('Account creato, ma il voucher non è valido: ' + e.message, true); } go(ok ? '#calendario' : '#abbonamento'); }
+  else if (!me().firstTimer){ api.finishOnboarding(); go('#abbonamento'); } else go('#calendario');
+  setTimeout(onboarding, 150); }
+
+function onboarding(){
+  const u = me(); if (!u || u.onboarded !== false) return;
+  if (!u.firstTimer){ api.finishOnboarding(); return; }
+  const opts = []; for (let i = 0; i <= DB.settings.bookAheadDays && opts.length < 8; i++) sessionsFor(addDays(today(), i)).forEach(s => { if (!s.cancelled && s.type !== 'CrossFit KIDS' && startOf(s.date, s.time) > new Date() && s.booked.length < s.capacity && opts.length < 8) opts.push(s); });
+  modal(`<div style="text-align:center"><div class="logo" style="justify-content:center"><span class="mark" style="width:52px;height:52px;font-size:20px">CF</span></div>
+    <h2 style="margin-top:12px">Benvenuto, ${esc(first(u.name))}!</h2><p class="mute">È la tua prima volta: vuoi prenotare una <b style="color:var(--text)">lezione di prova gratuita</b>?</p></div>
+    <div class="section-label">Scegli la classe</div>
+    ${opts.map(s => `<button class="plan" onclick="attempt(()=>{api.bookTrial('${s.id}');closeModal()},'Lezione di prova prenotata 💪')"><span><b>${s.time} · ${esc(s.type)}</b><div class="small mute" style="text-transform:capitalize">${fmtDay(s.date)} · ${s.capacity - s.booked.length} posti</div></span><span class="pill ok">Gratis</span></button>`).join('') || '<div class="empty">Nessuna classe disponibile nei prossimi giorni: contatta il box.</div>'}
+    <button class="btn block ghost" style="margin-top:10px" onclick="api.finishOnboarding();closeModal();go('#abbonamento')">No grazie, vado agli abbonamenti</button>
+    <p class="small mute" style="text-align:center">Questa proposta compare solo al primo accesso.</p>`);
+}
+
+/* ---------- ACCOUNT / NOTIFICHE ---------- */
+function vAccount(u){
+  if (!u) return vAuth(u);
+  const st = subState(u), p = u.sub && PLANS.find(x => x.id === u.sub.plan);
+  const upcoming = Object.entries(DB.bookings).filter(([id,l]) => l.includes(u.id) && startOf(id.slice(0,10), id.slice(11,16)) > new Date()).map(([id]) => findSession(id)).filter(Boolean).sort((a,b) => a.id.localeCompare(b.id));
+  const waits = Object.entries(DB.waitlist).filter(([,l]) => l.includes(u.id)).map(([id]) => findSession(id)).filter(Boolean);
+  const pays = DB.payments.filter(x => x.userId === u.id);
+  return `<div class="row"><div class="avatar" style="width:54px;height:54px;font-size:19px">${esc(initials(u.name))}</div><div style="flex:1"><h2>${esc(u.name)}</h2><div class="small mute">${esc(u.email)}</div></div></div>
+    <div class="card"><div class="row"><h3 style="flex:1">Abbonamento</h3><span class="pill ${st.ok ? 'ok' : st.code === 'pending' ? 'warn' : 'bad'}">${st.ok ? 'Attivo' : st.code === 'pending' ? 'In verifica' : 'Non attivo'}</span></div>
+      <p style="margin:8px 0 12px">${esc(st.text)}</p>${periodsList(u)}<div style="height:10px"></div>
+      <a class="btn block ${st.ok ? 'dark' : ''}" href="#abbonamento">${st.ok ? 'Rinnova o cambia' : 'Attiva abbonamento'}</a></div>
+    <div class="card"><h3>Prossime classi</h3>${upcoming.length || waits.length ? `<div class="list" style="margin-top:6px">${upcoming.map(s => `<div class="it"><div style="flex:1"><b>${s.time} · ${esc(s.type)}</b><div class="small mute" style="text-transform:capitalize">${fmtDay(s.date)}</div></div><button class="btn sm ghost" onclick="doCancel('${s.id}')">Annulla</button></div>`).join('')}${waits.map(s => `<div class="it"><div style="flex:1"><b>${s.time} · ${esc(s.type)}</b> <span class="pill warn">attesa ${s.waiting.indexOf(u.id)+1}°</span><div class="small mute" style="text-transform:capitalize">${fmtDay(s.date)}</div></div><button class="btn sm ghost" onclick="doCancel('${s.id}')">Esci</button></div>`).join('')}</div>` : `<p class="mute">Nessuna prenotazione. <a href="#calendario">Vai al calendario</a></p>`}</div>
+    ${accountMoney(u)}${accountDownloads(u)}
+    <div class="card"><div class="row"><h3 style="flex:1">App sul telefono</h3>${standalone() ? '<span class="pill ok">Installata</span>' : ''}</div>
+      ${inFrame ? `<p class="small mute" style="margin:6px 0 0">Questa è l'anteprima. L'app si installa dalla versione pubblicata sul suo indirizzo web.</p>` : standalone() ? `<p class="small mute" style="margin:6px 0 0">Stai usando l'app installata.</p>` : `<p class="small mute" style="margin:6px 0 10px">Aggiungila alla schermata Home: si apre a tutto schermo come un'app.</p><button class="btn block dark" onclick="doInstall()">Installa sul telefono</button>`}</div>
+    <div class="card"><h3>Hai un voucher?</h3><form class="row" style="margin-top:8px" onsubmit="event.preventDefault();redeemUI($('#acc_v').value)"><input id="acc_v" placeholder="Codice" style="text-transform:uppercase" autocapitalize="characters"><button class="btn">Usa</button></form></div>
+    <div class="card"><h3>Il box</h3><p class="small mute" style="margin:6px 0 0">${BOX.address}<br>${BOX.phone} · ${BOX.email}</p></div>
+    <button class="btn block ghost" onclick="api.logout();go('#calendario');render()">Esci</button>
+    <p class="small mute" style="text-align:center"><a href="#" onclick="event.preventDefault();ask('Ripristinare i dati demo?',()=>{api.reset();go('#calendario');render()})">Ripristina dati demo</a></p>`;
+}
+const PAY_SHORT = [['twint','TWINT'],['applepay','Apple Pay'],['googlepay','Google Pay'],['qr','Bonifico']];
+function payPicker(onPick){ modal(`<div class="row"><h2 style="flex:1">Paga con</h2><button class="iconbtn" onclick="closeModal()">✕</button></div>
+  ${PAY_SHORT.map(([k,l]) => `<button class="pay" onclick="closeModal();(${onPick})('${k}')"><span style="flex:1"><b>${l}</b></span><span class="mute">›</span></button>`).join('')}<p class="small mute">Simulazione: nessun addebito reale.</p>`); }
+function accountMoney(u){
+  const ch = openCharges(u), I_ = u.installments; let h = '';
+  if (u.blockedUntil && u.blockedUntil > Date.now()) h += `<div class="card" style="border-color:var(--accent)"><b>Prenotazioni sospese</b><div class="small mute">Per un'assenza non giustificata, fino al ${new Date(u.blockedUntil).toLocaleString('it-CH',{dateStyle:'short',timeStyle:'short'})}.</div></div>`;
+  if (ch.length) h += `<div class="card" style="border-color:var(--warn)"><h3>Penalità da pagare</h3><div class="list">${ch.map(c => `<div class="it"><div style="flex:1">Assenza non giustificata<div class="small mute">Classe del ${esc(c.reason)}</div></div><b>${chf(c.amount)}</b><button class="btn sm warn" onclick="payPicker(m=>attempt(()=>api.payCharge('${c.id}',m),'Penalità pagata'))">Paga</button></div>`).join('')}</div></div>`;
+  if (I_){ h += `<div class="card"><h3>Rate · ${esc(planName(I_.plan))}</h3><div class="list">${I_.schedule.map(r => { const st = rateStatus(r); return `<div class="it"><span style="flex:1">Rata ${r.n}/${I_.schedule.length}<div class="small mute">scadenza ${fmtShort(r.due)}</div></span><b>${chf(I_.amount)}</b>${st === 'Pagata' ? '<span class="pill ok">Pagata</span>' : st === 'In verifica' ? '<span class="pill warn">In verifica</span>' : `<button class="btn sm ${st === 'Scaduta' ? '' : 'dark'}" onclick="payPicker(m=>attempt(()=>api.payRate(${r.n},m),'Rata pagata'))">${st === 'Scaduta' ? 'Paga ora' : 'Paga'}</button>`}</div>`; }).join('')}</div></div>`; }
+  return h;
+}
+function accountDownloads(u){
+  const pays = DB.payments.filter(x => x.userId === u.id);
+  const plansPaid = pays.filter(x => x.status === 'paid' && x.amount > 0 && x.kind !== 'penalty' && (!x.rate || x.rate === 1) && PLANS.some(p => p.id === x.plan));
+  return `<div class="card"><h3>Download</h3>
+    <div class="list" style="margin-top:6px">
+      <div class="it"><div style="flex:1"><b>I miei risultati</b><div class="small mute">WOD, massimali e benchmark in Excel</div></div><button class="btn sm dark" onclick="exportMine()">Excel</button></div>
+      ${plansPaid.map(x => `<div class="it"><div style="flex:1"><b>Attestato cassa malati</b><div class="small mute">${esc(planName(x.plan))} · ${esc(periodOf(x))}</div></div><button class="btn sm dark" onclick="certificatePdf('${x.id}')">PDF</button></div>`).join('') || '<div class="it"><div class="small mute">L\'attestato per la cassa malati compare dopo il pagamento di un abbonamento.</div></div>'}
+    </div>
+    ${pays.length ? `<div class="section-label">Fatture e ricevute</div><div class="list">${pays.map(x => `<div class="it"><div style="flex:1;min-width:0"><b>${esc(payLabel(x))}</b><div class="small mute">${esc(x.no || '')} · ${new Date(x.ts).toLocaleDateString('it-CH')} · ${METHOD_LABEL[x.method] || x.method}</div></div><b>${chf(x.amount)}</b><button class="btn sm ${x.status === 'paid' ? 'dark' : 'warn'}" onclick="invoicePdf('${x.id}')">PDF</button></div>`).join('')}</div>` : ''}
+  </div>`;
+}
+function vNotifications(u){
+  if (!u) return vAuth(u);
+  const list = DB.notifications.filter(n => n.userId === u.id);
+  setTimeout(() => { if (list.some(n => !n.read)){ api.markRead(); } }, 1500);
+  return `<h2>Notifiche</h2><div class="card list">${list.length ? list.map(n => `<div class="it"><div style="flex:1">${n.read ? '' : '<span class="pill warn" style="margin-right:6px">Nuova</span>'}${esc(n.text)}<div class="small mute">${new Date(n.ts).toLocaleString('it-CH',{dateStyle:'short',timeStyle:'short'})}</div></div></div>`).join('') : '<div class="empty">Nessuna notifica.</div>'}</div>
+    <p class="small mute">In produzione le notifiche arrivano anche via email o push.</p>`;
+}
+
+/* ---------- CHECKOUT ---------- */
+function vCheckout(u){
+  if (!u) return `<h2>Abbonamenti</h2>${planList()}<a class="btn block" href="#login">Accedi per acquistare</a>`;
+  const st = subState(u), pending = DB.payments.find(x => x.userId === u.id && x.status === 'pending');
+  const p = PLANS.find(x => x.id === UI.plan);
+  let vv = null; if (UI.voucher){ try { vv = checkVoucher(UI.voucher, u); } catch(e){ UI.voucher = ''; } }
+  if (!p.installments) UI.inst = 0;
+  const inst = p.installments && UI.inst ? p.installments.find(x => x.n === UI.inst) : null;
+  const amt = inst ? priceWith({ price:inst.amount }, vv) : priceWith(p, vv);
+  const methods = PAY_METHODS;
+  return `<h2>Abbonamento</h2>
+    <div class="card row"><div style="flex:1"><div class="small mute">Stato attuale</div><b>${esc(st.text)}</b></div><span class="pill ${st.ok ? 'ok' : st.code === 'pending' ? 'warn' : 'bad'}">${st.ok ? 'Attivo' : st.code === 'pending' ? 'In verifica' : 'Non attivo'}</span></div>
+    ${pending ? qrBill(pending) : ''}
+    <div class="section-label">1 · Scegli</div>${planList(true)}
+    ${p.installments ? `<div class="section-label">Come vuoi pagare</div><div class="tabs" style="flex-wrap:wrap">${[[0, 'Unica · ' + chf(p.price)], ...p.installments.map(x => [x.n, `${x.n} × ${x.amount}`])].map(([n,l]) => `<button class="${(UI.inst || 0) === n ? 'on' : ''}" onclick="UI.inst=${n};render()">${l}</button>`).join('')}</div>
+      ${inst ? `<p class="small mute">${inst.n} rate da ${chf(inst.amount)} (totale ${chf(inst.n * inst.amount)}), una ogni ${inst.every === 1 ? 'mese' : inst.every + ' mesi'}. Paghi ora la prima; se una rata non viene pagata entro la scadenza, le prenotazioni si bloccano finché non la saldi.</p>` : ''}` : ''}
+    ${(() => { const st0 = planStart(u, p); if (p.kind === 'unlimited' && st0 > today()) return `<div class="card tight" style="border-color:var(--ok)"><b>Parte il ${fmtShort(st0)}</b><div class="small mute">Il giorno dopo la fine del periodo attuale: non perdi nemmeno un giorno. Valido fino al ${fmtShort(addDays(addMonths(st0, p.months), -1))}.</div></div>`;
+      if (p.kind === 'entries' && lastTimedEnd(u)) return `<div class="card tight" style="border-color:var(--ok)"><b>Ingressi validi 12 mesi</b><div class="small mute">Fino al ${fmtShort(lastTimedEnd(u))} sei coperto dal periodo attuale: gli ingressi verranno scalati solo dopo.</div></div>`; return ''; })()}
+    <div class="section-label">Hai un voucher?</div>
+    ${voucherBox()}
+    ${amt === 0 ? `<button class="btn block ok" style="margin-top:14px;padding:14px" onclick="doCheckout()">Attiva gratis · ${esc(p.name)}</button>` : `
+    <div class="section-label">2 · Paga con</div>
+    ${methods.map(([k,l,d,bg,fg,ab]) => `<button class="pay ${UI.method === k ? 'on' : ''}" onclick="UI.method='${k}';render()"><span class="paylogo" style="background:${bg};color:${fg};border:1px solid var(--line)">${ab || ((isIOS || /Mac/.test(navigator.platform)) ? '&#63743;Pay' : 'Pay')}</span><span style="flex:1"><b>${l}</b><div class="small mute">${d}</div></span></button>`).join('')}
+    <button class="btn block" style="margin-top:14px;padding:14px" onclick="doCheckout()">Paga ${chf(amt)}${inst ? ' (rata 1/' + inst.n + ')' : amt !== p.price ? ` <s style="opacity:.6;font-weight:400">${chf(p.price)}</s>` : ''} · ${esc(p.name)}</button>`}
+    <p class="small mute" style="text-align:center">${I.lock} Demo: nessun addebito reale. In produzione il pagamento avviene sulla pagina sicura del gestore (TWINT, Apple Pay e Google Pay tramite Stripe); l'app non vede mai i dati della carta.</p>`;
+}
+const PAY_METHODS = [['twint','TWINT','Conferma nell\'app TWINT · attivazione immediata','#000','#fff','TWINT'],['applepay','Apple Pay','Face ID o Touch ID · attivazione immediata','#000','#fff',''],['googlepay','Google Pay','Conferma sul telefono · attivazione immediata','#fff','#3c4043','G Pay'],['qr','Bonifico (QR-fattura)','Attivazione dopo la verifica del pagamento','#fff','#000','QR']].sort((a,b) => isAndroid ? (a[0] === 'googlepay' ? -1 : b[0] === 'googlepay' ? 1 : 0) : 0);
+function planList(sel){ return PLANS.map(p => `<button class="plan ${sel && UI.plan === p.id ? 'on' : ''}" ${sel ? `onclick="UI.plan='${p.id}';render()"` : ''}><span><b>${p.name}</b><div class="small mute">${p.desc}</div></span><span class="p">${chf(p.price)}</span></button>`).join(''); }
+function voucherBox(){
+  if (UI.voucher){ const v = DB.vouchers.find(x => x.code === UI.voucher);
+    return `<div class="card tight row" style="border-color:var(--ok)"><span class="pill ok voucher-code">${esc(v.code)}</span><span style="flex:1" class="small">${esc(vDesc(v))}</span><button class="btn sm ghost" onclick="UI.voucher='';render()">Rimuovi</button></div>`; }
+  return `<form class="card tight row" onsubmit="event.preventDefault();redeemUI()"><input id="v_code" placeholder="Codice, es. PROVA7" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"><button class="btn">Applica</button></form>`;
+}
+function redeemUI(code){
+  code = code || ($('#v_code') ? $('#v_code').value : '');
+  attempt(() => api.redeemVoucher(code), r => r.discount ? `Sconto ${r.v.value}% applicato: scegli l'abbonamento` : `Voucher attivato: ${vDesc(r.v)} ✅`);
+}
+function doCheckout(){
+  const pl = PLANS.find(x => x.id === UI.plan); let vv = null; try { if (UI.voucher) vv = checkVoucher(UI.voucher, me()); } catch(e){}
+  const inst = pl.installments && UI.inst ? pl.installments.find(x => x.n === UI.inst) : null;
+  const amt = inst ? priceWith({ price:inst.amount }, vv) : priceWith(pl, vv);
+  if (amt === 0){ attempt(() => api.checkout(UI.plan, 'voucher'), 'Abbonamento attivato con il voucher ✅'); go('#calendario'); return; }
+  if (UI.method === 'qr'){ attempt(() => api.checkout(UI.plan, 'qr'), 'QR-fattura generata'); return; }
+  const label = METHOD_LABEL[UI.method];
+  modal(`<div style="text-align:center;padding:10px 0"><div class="paylogo" style="margin:0 auto 14px;width:64px;height:44px;background:${UI.method === 'googlepay' ? '#fff' : '#000'};color:${UI.method === 'googlepay' ? '#3c4043' : '#fff'}">${UI.method === 'twint' ? 'TWINT' : UI.method === 'googlepay' ? 'G Pay' : ((isIOS || /Mac/.test(navigator.platform)) ? '&#63743;Pay' : 'Apple Pay')}</div>
+    <h2>Conferma con ${label}</h2><p class="mute">${esc(pl.name)} · <b>${chf(amt)}</b></p>
+    <p class="small mute">Simulazione: qui ${UI.method === 'twint' ? "si apre l'app TWINT" : 'compare il foglio di pagamento ' + label} per approvare.</p>
+    <div class="grid2" style="margin-top:16px"><button class="btn ghost" onclick="closeModal();toast('Pagamento annullato',true)">Annulla</button><button class="btn ok" onclick="closeModal();attempt(()=>api.checkout(UI.plan,UI.method),'Pagamento riuscito – abbonamento attivo ✅');go('#calendario')">Approva</button></div></div>`);
+}
+function qrBill(pay){
+  const cells = []; const R = rng(pay.ts % 100000); for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++){ const finder = (x < 7 && y < 7) || (x > 17 && y < 7) || (x < 7 && y > 17); const on = finder ? ((x % 6 === 0 || y % 6 === 0 || (x > 17 && (x - 18) % 6 === 0) || (y > 17 && (y - 18) % 6 === 0)) || ((x % 18 >= 2 && x % 18 <= 4) && (y % 18 >= 2 && y % 18 <= 4))) : R() > 0.5; if (on) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`); }
+  return `<div class="card" style="border-color:rgba(245,166,35,.5)"><div class="row"><h3 style="flex:1">QR-fattura in attesa</h3><span class="pill warn">Da pagare</span></div>
+    <div class="qr"><svg viewBox="0 0 25 25" shape-rendering="crispEdges">${cells.join('')}<rect x="10.5" y="10.5" width="4" height="4" fill="#fff"/><path d="M11.5 12.5h2M12.5 11.5v2" stroke="#e4002b" stroke-width=".9"/></svg></div>
+    <table class="simple"><tr><td class="mute">Beneficiario</td><td>CrossFit Locarno · Simona Napoleoni</td></tr><tr><td class="mute">Importo</td><td><b>${chf(pay.amount)}</b></td></tr><tr><td class="mute">Riferimento</td><td>${pay.ref}</td></tr></table>
+    <p class="small mute">QR illustrativo, non valido per pagare. L'accesso si attiva quando il pagamento viene riconciliato (in produzione: automaticamente dai movimenti bancari, oppure manualmente dalla proprietaria).</p></div>`;
+}
+
+/* ---------- PANNELLO COACH ---------- */
+function vCoach(u){
+  if (!isStaff(u)) return `<div class="card empty">${I.lock}<p>Area riservata a coach e proprietaria.</p></div>`;
+  const tabs = [['wod','WOD'],['classi','Classi'],['orario','Orario'],['iscritti','Iscritti'],['voucher','Voucher'],['export','Esporta'],['impost','Impostazioni']].filter(([k]) => u.role === 'owner' || !['iscritti','voucher','export','impost'].includes(k));
+  const views = { wod:cWod, classi:cClasses, orario:cSchedule, iscritti:cMembers, voucher:cVouchers, export:cExport, impost:cSettings };
+  return `<h2>Pannello ${u.role === 'owner' ? 'proprietaria' : 'coach'}</h2>
+    <div class="tabs" style="margin:10px 0">${tabs.map(([k,l]) => `<button class="${UI.coachTab === k ? 'on' : ''}" onclick="UI.coachTab='${k}';render()">${l}</button>`).join('')}</div>
+    ${(views[UI.coachTab] || cWod)(u)}`;
+}
+function pickCoachDay(d){ UI.coachDay = d; render(); }
+function cWod(){
+  const d = UI.coachDay, w = DB.wods[d] || { title:'', type:'time', cap:'', strength:'', rx:'', scaled:'', notes:'' };
+  return `${dayStrip(d, 'pickCoachDay', -3, 14, true)}
+    <div class="card"><div class="row"><h3 style="flex:1;text-transform:capitalize">${fmtDay(d)}</h3>${DB.wods[d] ? '<span class="pill ok">Pubblicato</span>' : '<span class="pill">Bozza</span>'}</div>
+      <label>Titolo</label><input id="w_title" value="${esc(w.title)}" placeholder="es. Fran, Hero WOD…">
+      <div class="grid2"><div><label>Tipo di punteggio</label><select id="w_type">${Object.entries(WOD_TYPES).map(([k,l]) => `<option value="${k}" ${w.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div><label>Time cap (min)</label><input id="w_cap" type="number" value="${esc(w.cap)}"></div></div>
+      <label>Parte A · Riscaldamento / Forza / Skill</label><textarea id="w_strength">${esc(w.strength)}</textarea>
+      <label>WOD · RX</label><textarea id="w_rx">${esc(w.rx)}</textarea>
+      <label>WOD · Scaled</label><textarea id="w_scaled">${esc(w.scaled)}</textarea>
+      <label>Note per gli atleti</label><input id="w_notes" value="${esc(w.notes || '')}">
+      <div class="grid2" style="margin-top:14px">${DB.wods[d] ? `<button class="btn ghost" onclick="ask('Eliminare il WOD?',()=>{api.deleteWod('${d}');toast('WOD eliminato');render()})">Elimina</button>` : `<button class="btn ghost" onclick="copyWod()">Copia da ieri</button>`}
+      <button class="btn" onclick="saveWod()">Pubblica</button></div>
+      ${BENCHMARKS.length ? `<div class="section-label">Inserisci un benchmark</div><div class="names">${BENCHMARKS.map(b => `<span style="cursor:pointer" onclick="$('#w_title').value='${b.name}';$('#w_type').value='${b.type}';$('#w_rx').value=${esc(JSON.stringify(b.desc))}">${b.name}</span>`).join('')}</div>` : ''}
+    </div>`;
+}
+function saveWod(){ const t = $('#w_title').value.trim(); if (!t || !$('#w_rx').value.trim()){ toast('Servono almeno titolo e WOD RX', true); return; }
+  api.saveWod(UI.coachDay, { title:t, type:$('#w_type').value, cap:+$('#w_cap').value || '', strength:$('#w_strength').value, rx:$('#w_rx').value, scaled:$('#w_scaled').value || $('#w_rx').value, notes:$('#w_notes').value }); toast('WOD pubblicato'); render(); }
+function copyWod(){ const y = DB.wods[addDays(UI.coachDay,-1)]; if (!y){ toast('Ieri non c\'era un WOD', true); return; } $('#w_title').value = y.title; $('#w_type').value = y.type; $('#w_cap').value = y.cap; $('#w_strength').value = y.strength; $('#w_rx').value = y.rx; $('#w_scaled').value = y.scaled; }
+function cClasses(){
+  const d = UI.coachDay, list = sessionsFor(d);
+  const pend = []; for (let i = -7; i <= 0; i++) sessionsFor(addDays(today(), i)).forEach(x => { if (!x.cancelled && startOf(x.date, x.time).getTime() + x.dur*60e3 < Date.now()){ const a = DB.attendance[x.id] || {}; const n = x.booked.filter(b => !a[b]).length; if (n) pend.push([x, n]); } });
+  return `<div class="card"><div class="row" style="align-items:flex-start;gap:14px"><div style="width:120px;flex:none;background:#fff;border-radius:10px;padding:4px">${QR.svg(checkinUrl(), { px:1 }).replace(/width="\d+" height="\d+"/, 'width="100%"')}</div>
+      <div style="flex:1"><h3>QR presenze</h3><p class="small mute" style="margin:6px 0 10px">Da appendere alla lavagna. Gli atleti lo inquadrano con la fotocamera, toccano "I'M IN" e risultano presenti alla loro classe.</p>
+      <div class="row" style="flex-wrap:wrap"><button class="btn sm" onclick="qrPdf()">PDF da stampare</button><button class="btn sm dark" onclick="ask('Creare un nuovo QR? Quello vecchio smetterà di funzionare e andrà sostituito alla lavagna.',()=>{api.newCheckinToken();render();toast('Nuovo QR creato')},'Crea nuovo QR')">Nuovo QR</button></div></div></div></div>
+    ${pend.length ? `<div class="card" style="border-color:var(--warn)"><h3>Presenze da segnare</h3><div class="list">${pend.slice(-6).reverse().map(([x,n]) => `<div class="it"><span style="flex:1">${fmtDM(x.date)} · ${x.time} ${esc(x.type)}</span><span class="pill warn">${n} da segnare</span><button class="btn sm dark" onclick="sessionDetail('${x.id}')">Apri</button></div>`).join('')}</div></div>` : ''}
+    ${dayStrip(d, 'pickCoachDay', -7, 21)}
+    <div class="mute small" style="text-transform:capitalize;margin-bottom:4px">${fmtDay(d)} – modifiche valide solo per questa data</div>
+    ${list.map(s => `<div class="card tight">
+      <div class="row"><b style="font-size:18px">${s.time}</b><span style="flex:1">${esc(s.type)} ${s.extra ? '<span class="pill">Extra</span>' : ''}</span>${s.cancelled ? '<span class="pill bad">Annullata</span>' : `<span class="pill">${s.booked.length}/${s.capacity}${s.waiting.length ? ' +' + s.waiting.length : ''}</span>`}</div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap">
+        <button class="btn sm dark" onclick="sessionDetail('${s.id}')">Iscritti</button>
+        <button class="btn sm dark" onclick="setCap('${s.id}',${s.capacity})">Posti: ${s.capacity}</button>
+        <button class="btn sm dark" onclick="setNote('${s.id}')">Nota</button>
+        ${s.cancelled ? `<button class="btn sm ok" onclick="api.setOverride('${s.id}',{cancelled:false});render()">Ripristina</button>` : `<button class="btn sm ghost" onclick="ask('Annullare la classe? Gli iscritti verranno avvisati.',()=>{api.setOverride('${s.id}',{cancelled:true});toast('Classe annullata, iscritti avvisati');render()})">Annulla classe</button>`}
+      </div></div>`).join('') || '<div class="card empty">Nessuna classe in questa data.</div>'}
+    <div class="card"><h3>Aggiungi classe straordinaria</h3>
+      <label>Tipo (scegli o scrivi un nome nuovo)</label>${typeInput('x_type')}
+      <div class="grid3"><div><label>Ora</label><input id="x_time" type="time" value="11:00"></div><div><label>Durata (min)</label><input id="x_dur" type="number" inputmode="numeric" value="60"></div><div><label>Posti</label><input id="x_cap" type="number" value="${DB.settings.capacity}"></div></div>
+      <button class="btn block" style="margin-top:12px" onclick="attempt(()=>api.addExtra(UI.coachDay,$('#x_time').value,$('#x_type').value,+$('#x_cap').value||${DB.settings.capacity},+$('#x_dur').value||60),'Classe aggiunta')">Aggiungi</button></div>`;
+}
+function setCap(id, cur){ askInput('Numero massimo di posti', cur, v => { const n = parseInt(v); if (!(n > 0)){ toast('Numero non valido', true); return; } api.setOverride(id, { capacity:n }); toast('Posti aggiornati' + (n > cur ? ' – lista d\'attesa avanzata' : '')); render(); }, 'number'); }
+function setNote(id){ askInput('Nota visibile agli atleti (es. "con Marco", "solo previa conferma")', (DB.overrides[id] || {}).note || '', v => { api.setOverride(id, { note:v }); render(); }); }
+function cSchedule(){
+  const d = UI.schedDay, names = ['','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+  const slots = DB.schedule[d] || [];
+  return `<div class="tabs">${[1,2,3,4,5,6,7].map(i => `<button class="${d === i ? 'on' : ''}" onclick="UI.schedDay=${i};render()">${names[i].slice(0,3)}</button>`).join('')}</div>
+    <div class="card"><h3>${names[d]} · orario settimanale</h3><p class="small mute">Vale per tutte le settimane future. Per un solo giorno usa la scheda "Classi".</p>
+      <div class="list">${slots.map(([t,ty,du],i) => `<div class="it"><b style="width:60px">${t}</b><span style="flex:1">${esc(ty)} <span class="mute small">· ${du || 60}′</span></span><button class="btn sm ghost" onclick="delSlot(${i})">Rimuovi</button></div>`).join('') || '<div class="empty">Nessuna classe.</div>'}</div>
+      <label>Tipo (scegli o scrivi un nome nuovo)</label>${typeInput('sl_type')}
+      <div class="grid2"><div><label>Ora</label><input id="sl_time" type="time" value="18:15"></div><div><label>Durata (min)</label><input id="sl_dur" type="number" inputmode="numeric" value="60"></div></div>
+      <button class="btn block" style="margin-top:12px" onclick="addSlot()">Aggiungi all'orario</button></div>`;
+}
+function addSlot(){ const t = $('#sl_time').value; if (!t) return; const s = (DB.schedule[UI.schedDay] || []).slice(); if (s.some(x => x[0] === t)){ toast('Esiste già una classe a quest\'ora', true); return; } const ty = $('#sl_type').value.trim(); if (!ty){ toast('Indica il tipo di classe', true); return; } s.push([t, ty, +$('#sl_dur').value || 60]); api.setSchedule(UI.schedDay, s); toast('Orario aggiornato'); render(); }
+function delSlot(i){ ask('Rimuovere questa classe da tutte le settimane?', () => { const s = DB.schedule[UI.schedDay].slice(); s.splice(i,1); api.setSchedule(UI.schedDay, s); render(); }, 'Rimuovi'); }
+function cMembers(){
+  const q = UI.memberQ.toLowerCase();
+  const list = DB.users.filter(x => !q || x.name.toLowerCase().includes(q) || x.email.toLowerCase().includes(q)).sort((a,b) => a.name.localeCompare(b.name));
+  const pend = DB.payments.filter(x => x.status === 'pending');
+  const active = DB.users.filter(x => subState(x).ok).length;
+  const exp = DB.users.filter(x => x.sub && x.sub.kind === 'unlimited' && x.sub.until >= today() && x.sub.until <= addDays(today(),14)).length;
+  return `<div class="grid3"><div class="stat"><div class="k">Attivi</div><div class="v">${active}</div></div><div class="stat"><div class="k">Scadono 14 gg</div><div class="v">${exp}</div></div><div class="stat"><div class="k">QR da verificare</div><div class="v">${pend.length}</div></div></div>
+    ${pend.length ? `<div class="card" style="border-color:rgba(245,166,35,.5)"><h3>Bonifici QR da confermare</h3><div class="list">${pend.map(p => `<div class="it"><div style="flex:1"><b>${esc(userById(p.userId).name)}</b><div class="small mute">${PLANS.find(x => x.id === p.plan).name} · rif. ${p.ref}</div></div><b>${chf(p.amount)}</b><button class="btn sm ok" onclick="api.confirmPayment('${p.id}');toast('Pagamento confermato');render()">Ricevuto</button></div>`).join('')}</div></div>` : ''}
+    <div class="card"><input placeholder="Cerca per nome o email" value="${esc(UI.memberQ)}" oninput="UI.memberQ=this.value;clearTimeout(window._mq);window._mq=setTimeout(()=>{render();const i=document.querySelector('.card input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">
+      <div class="list" style="margin-top:6px">${list.map(x => { const s = subState(x); return `<div class="it"><div style="flex:1;min-width:0"><b>${esc(x.name)}</b> ${x.role !== 'athlete' ? `<span class="pill">${x.role === 'owner' ? 'Proprietaria' : 'Coach'}</span>` : ''}<div class="small mute">${esc(s.text)}</div></div><span class="pill ${s.ok ? 'ok' : s.code === 'pending' ? 'warn' : 'bad'}">${s.ok ? 'OK' : s.code === 'pending' ? 'QR' : 'No'}</span><button class="btn sm dark" onclick="memberModal('${x.id}')">Gestisci</button></div>`; }).join('')}</div></div>`;
+}
+function periodsList(u){
+  const ps = periodsOf(u).slice().sort((a,b) => a.from.localeCompare(b.from)).filter(p => p.to >= addDays(today(), -60));
+  if (!ps.length) return '';
+  return `<div class="list" style="margin-top:6px">${ps.map(p => { const st = periodState(p); return `<div class="it"><div style="flex:1"><b>${esc(p.label)}</b><div class="small mute">${fmtShort(p.from)} – ${fmtShort(p.to)}${p.kind === 'entries' ? ` · ${p.entries}/${p.total} ingressi` : ''}</div></div><span class="pill ${st === 'Attivo' ? 'ok' : st === 'In arrivo' ? 'warn' : ''}">${st}</span></div>`; }).join('')}</div>`;
+}
+function memberModal(id){
+  const x = userById(id), s = subState(x);
+  modal(`<div class="row"><h2 style="flex:1">${esc(x.name)}</h2><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="small mute">${esc(x.email)}</div>
+    <div class="card tight"><b>${esc(s.text)}</b>${periodsList(x)}</div>
+    <div class="section-label">Penalità</div>
+    <div class="list">${DB.charges.filter(c => c.userId === id).slice(-5).reverse().map(c => `<div class="it"><span style="flex:1">${esc(c.reason)}<div class="small mute">${new Date(c.ts).toLocaleDateString('it-CH')}</div></span><b>${chf(c.amount)}</b>${c.paid ? '<span class="pill ok">Pagata</span>' : c.waived ? '<span class="pill">Annullata</span>' : `<button class="btn sm ghost" onclick="api.waiveCharge('${c.id}');memberModal('${id}');render()">Annulla</button>`}</div>`).join('') || '<div class="small mute">Nessuna penalità.</div>'}</div>
+    <div class="grid2" style="margin-top:8px"><input id="pc_amt" type="number" inputmode="decimal" value="${DB.settings.noShowFee}"><input id="pc_reason" placeholder="Motivo"></div>
+    <button class="btn block dark" style="margin-top:8px" onclick="attempt(()=>api.addCharge('${id}',+$('#pc_amt').value,$('#pc_reason').value.trim()||'Assenza non giustificata'),'Penalità aggiunta');memberModal('${id}')">Aggiungi penalità</button>
+    <label>Attiva / estendi manualmente (pagamento in contanti o in sede)</label>
+    <select id="m_plan">${PLANS.map(p => `<option value="${p.id}">${p.name} – ${chf(p.price)}</option>`).join('')}</select>
+    <button class="btn block" style="margin-top:10px" onclick="activatePlan(userById('${id}'),PLANS.find(p=>p.id===$('#m_plan').value));notify('${id}','Il tuo abbonamento è stato attivato dal box.');save();closeModal();toast('Abbonamento attivato');render()">Attiva</button>
+    <div class="grid2" style="margin-top:10px">
+      <button class="btn ghost" onclick="api.setUser('${id}',{subStatus:'${x.subStatus === 'suspended' ? 'active' : 'suspended'}'});syncSub(userById('${id}'));save();closeModal();render()">${x.subStatus === 'suspended' ? 'Riattiva' : 'Sospendi'}</button>
+      <select onchange="api.setUser('${id}',{role:this.value});toast('Ruolo aggiornato');render()"><option value="athlete" ${x.role === 'athlete' ? 'selected' : ''}>Atleta</option><option value="coach" ${x.role === 'coach' ? 'selected' : ''}>Coach</option><option value="owner" ${x.role === 'owner' ? 'selected' : ''}>Proprietaria</option></select>
+    </div>`);
+}
+function genCode(){ const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = 'CFL-'; for (let i = 0; i < 5; i++) c += a[Math.floor(Math.random() * a.length)]; return c; }
+function cVouchers(){
+  const k = UI.vKind;
+  return `<div class="card"><h3>Nuovo voucher</h3>
+    <label>Tipo</label><div class="tabs">${Object.entries({ days:'Giorni gratis', entries:'Ingressi gratis', discount:'Sconto %' }).map(([kk,l]) => `<button type="button" class="${k === kk ? 'on' : ''}" onclick="UI.vKind='${kk}';render()">${l}</button>`).join('')}</div>
+    <div class="grid2"><div><label>Codice</label><input id="vc_code" value="${genCode()}" style="text-transform:uppercase" class="voucher-code"></div>
+      <div><label>${k === 'days' ? 'Giorni' : k === 'entries' ? 'Ingressi' : 'Sconto (%)'}</label><input id="vc_value" type="number" inputmode="numeric" value="${k === 'days' ? 7 : k === 'entries' ? 1 : 100}"></div></div>
+    <div class="grid2"><div><label>Utilizzi massimi</label><input id="vc_max" type="number" inputmode="numeric" value="1"></div><div><label>Valido fino al</label><input id="vc_exp" type="date" value="${addDays(today(), 30)}"></div></div>
+    <label>Nota interna</label><input id="vc_note" placeholder="es. regalo per Marco, evento open day">
+    <p class="small mute">${k === 'discount' ? 'Lo sconto si applica al momento dell\'acquisto. Con 100% l\'abbonamento scelto è gratuito.' : 'L\'accesso si attiva subito quando l\'atleta inserisce il codice, senza pagamento.'} Ogni persona può usare un codice una sola volta.</p>
+    <button class="btn block" onclick="createVoucher()">Crea voucher</button></div>
+    ${DB.vouchers.map(v => { const exp = v.expires && v.expires < today(); const full = v.maxUses && v.uses.length >= v.maxUses;
+      return `<div class="card tight"><div class="row"><b class="voucher-code" style="font-size:17px;flex:1">${esc(v.code)}</b><span class="pill ${!v.active || exp || full ? 'bad' : 'ok'}">${!v.active ? 'Disattivato' : exp ? 'Scaduto' : full ? 'Esaurito' : 'Attivo'}</span></div>
+      <div class="small" style="margin-top:4px">${esc(vDesc(v))}${v.note ? ' · <span class="mute">' + esc(v.note) + '</span>' : ''}</div>
+      <div class="small mute">Usato ${v.uses.length}${v.maxUses ? '/' + v.maxUses : ''} · scade ${v.expires ? fmtShort(v.expires) : 'mai'}${v.uses.length ? ' · ' + v.uses.slice(-3).map(x => esc(first(userById(x.userId)?.name || '?'))).join(', ') : ''}</div>
+      <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm dark" onclick="copyText('${v.code}')">Copia codice</button><button class="btn sm dark" onclick="api.toggleVoucher('${v.code}');render()">${v.active ? 'Disattiva' : 'Riattiva'}</button><button class="btn sm ghost" onclick="ask('Eliminare il voucher ${v.code}?',()=>{api.deleteVoucher('${v.code}');render()},'Elimina')">Elimina</button></div></div>`; }).join('')}`;
+}
+function createVoucher(){ attempt(() => api.saveVoucher({ code:$('#vc_code').value, kind:UI.vKind, value:+$('#vc_value').value, maxUses:+$('#vc_max').value || 0, expires:$('#vc_exp').value || null, note:$('#vc_note').value.trim() }), 'Voucher creato'); }
+function copyText(t){ try { navigator.clipboard.writeText(t).then(() => toast('Copiato: ' + t), () => toast(t)); } catch(e){ toast(t); } }
+function cExport(){
+  const items = [['iscritti','Iscritti','Abbonamenti, scadenze, rate scadute, penalità'],['presenze','Prenotazioni e presenze','Ogni classe: iscritti, lista d\'attesa, presenze, lezioni di prova'],['pagamenti','Pagamenti','Fatture con numero, metodo, importo, stato'],['rate','Rate','Scadenze e stato di ogni rata'],['penalita','Penalità','Assenze non giustificate'],['risultati','Risultati WOD','Tutti i risultati con categoria RX/Scaled'],['massimali','Massimali','PR di ogni atleta per esercizio'],['benchmark','Benchmark','Fran, Grace, Cindy…'],['voucher','Voucher','Codici, utilizzi e chi li ha usati'],['cassamalati','Cassa malati','Abbonamenti pagati con periodo e importo, da importare nel software per la tariffa 595']];
+  return `<div class="card"><div class="row"><div style="flex:1"><h3>Tutto in un file</h3><div class="small mute">Un file Excel con un foglio per ogni tabella</div></div><button class="btn" onclick="exportOwner('tutto')">Excel</button></div></div>
+    <div class="card list">${items.map(([k,l,d]) => `<div class="it"><div style="flex:1"><b>${l}</b><div class="small mute">${d}</div></div><button class="btn sm dark" onclick="exportOwner('${k}')">Excel</button></div>`).join('')}</div>
+    <p class="small mute">I file si aprono con Excel, Numbers o Google Fogli. In produzione i dati stanno nel database del box; da qui ne scarichi una copia quando vuoi.</p>`;
+}
+function cSettings(){
+  const s = DB.settings, B = s.billing;
+  return `<div class="card"><h3>Regole prenotazioni</h3>
+    <label>Posti standard per classe</label><input id="st_cap" type="number" value="${s.capacity}">
+    <label>Annullamento possibile fino a (minuti prima)</label><input id="st_cancel" type="number" value="${s.cancelLimitMin}">
+    <label>Prenotazioni aperte con quanti giorni di anticipo</label><input id="st_ahead" type="number" value="${s.bookAheadDays}">
+    <label>Minuti per confermare un posto dalla lista d'attesa</label><input id="st_offer" type="number" value="${s.offerMin}">
+    <label>Chi non si presenta senza annullare</label>
+    <select id="st_ns"><option value="fee" ${s.noShow === 'fee' ? 'selected' : ''}>Penalità in franchi</option><option value="skip" ${s.noShow === 'skip' ? 'selected' : ''}>Perde la prossima iscrizione (prenotazioni sospese)</option><option value="none" ${s.noShow === 'none' ? 'selected' : ''}>Nessuna penalità</option></select>
+    <div class="grid2"><div><label>Penalità (CHF)</label><input id="st_fee" type="number" value="${s.noShowFee}"></div><div><label>Sospensione (ore)</label><input id="st_blk" type="number" value="${s.noShowBlockH}"></div></div>
+    <p class="small mute">La penalità scatta quando un coach segna "Assente" nelle presenze della classe. La lezione di prova non è mai penalizzata.</p>
+    <button class="btn block" style="margin-top:8px" onclick="api.setSettings({capacity:+$('#st_cap').value||10,cancelLimitMin:+$('#st_cancel').value||0,bookAheadDays:+$('#st_ahead').value||7,noShow:$('#st_ns').value,noShowFee:+$('#st_fee').value||0,noShowBlockH:+$('#st_blk').value||24,offerMin:+$('#st_offer').value||15});toast('Impostazioni salvate');render()">Salva</button></div>
+    <div class="card"><h3>Dati per fatture e attestati</h3>
+    ${[['b_name','Ragione sociale','name'],['b_address','Indirizzo','address'],['b_phone','Telefono','phone'],['b_email','Email','email'],['b_iban','IBAN (per i bonifici)','iban'],['b_vat','Numero IVA (se assoggettati)','vat'],['b_q','Numero Qualicert','qualicert'],['b_rcc','Numero RCC','rcc'],['b_gln','Numero GLN','gln']].map(([id,l,k]) => `<label>${l}</label><input id="${id}" value="${esc(B[k] || '')}">`).join('')}
+    <p class="small mute">RCC e GLN li assegna l'ente di certificazione (Qualicert). Dal 1° gennaio 2027 le conferme per le casse malati vanno emesse con la tariffa 595.</p>
+    <button class="btn block" style="margin-top:8px" onclick="api.setSettings({billing:{name:$('#b_name').value,address:$('#b_address').value,phone:$('#b_phone').value,email:$('#b_email').value,iban:$('#b_iban').value,vat:$('#b_vat').value,qualicert:$('#b_q').value,rcc:$('#b_rcc').value,gln:$('#b_gln').value}});toast('Dati salvati');render()">Salva</button></div>
+    <div class="card"><h3>Dati demo</h3><p class="small mute">Riporta l'app allo stato iniziale con atleti, risultati e prenotazioni di esempio.</p><button class="btn ghost block" onclick="ask('Ripristinare tutti i dati demo?',()=>{api.reset();render();toast('Dati ripristinati')})">Ripristina</button></div>`;
+}
+
+/* ---------- FILE: Excel (.xlsx) e PDF generati nel telefono, senza librerie ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b){ let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files){ // files: [{name, data:Uint8Array}] – ZIP senza compressione
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  files.forEach(f => {
+    const nm = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const head = new Uint8Array([0x50,0x4b,3,4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(sz), ...u32(sz), ...u16(nm.length), ...u16(0)]);
+    parts.push(head, nm, f.data);
+    central.push(new Uint8Array([0x50,0x4b,1,2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(sz), ...u32(sz), ...u16(nm.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nm);
+    off += head.length + nm.length + sz;
+  });
+  const cdSize = central.reduce((a,b) => a + b.length, 0);
+  const end = new Uint8Array([0x50,0x4b,5,6, 0,0,0,0, ...u16(files.length), ...u16(files.length), ...u32(cdSize), ...u32(off), 0,0]);
+  return new Blob([...parts, ...central, end], { type:'application/zip' });
+}
+const xesc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
+function colName(i){ let s = ''; i++; while (i){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function makeXlsx(sheets){ // sheets: [{name, rows:[[...]] }] prima riga = intestazione
+  const enc = new TextEncoder();
+  const sheetXml = sh => {
+    const widths = sh.rows[0].map((_, c) => Math.min(48, Math.max(8, ...sh.rows.map(r => String(r[c] ?? '').length + 2))));
+    const rows = sh.rows.map((r, ri) => `<row r="${ri+1}">${r.map((v, ci) => { const ref = colName(ci) + (ri+1), st = ri === 0 ? ' s="1"' : '';
+      if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}"${st}><v>${v}</v></c>`;
+      if (v === null || v === undefined || v === '') return '';
+      return `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xesc(v)}</t></is></c>`; }).join('')}</row>`).join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData></worksheet>`;
+  };
+  const files = [
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i) => `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i) => `<sheet name="${xesc(s.name.replace(/[\\\/?*\[\]:]/g,' ').slice(0,31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i) => `<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE4002B"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ...sheets.map((s,i) => [`xl/worksheets/sheet${i+1}.xml`, sheetXml(s)])
+  ];
+  return zipStore(files.map(([name, xml]) => ({ name, data: enc.encode(xml) })));
+}
+
+// PDF A4 minimale (Helvetica, caratteri italiani in WinAnsi)
+const W1252 = { 0x20AC:0x80, 0x2018:0x91, 0x2019:0x92, 0x201C:0x93, 0x201D:0x94, 0x2022:0x95, 0x2013:0x96, 0x2014:0x97, 0x2026:0x85 };
+function pdfStr(s){ let o = ''; for (const ch of String(s ?? '')){ let c = ch.codePointAt(0); if (W1252[c]) c = W1252[c]; else if (c > 255) c = 63; const x = String.fromCharCode(c); o += x === '(' || x === ')' || x === '\\' ? '\\' + x : x; } return o; }
+function textW(s, size, bold){ let w = 0; for (const ch of String(s)){ w += /[0-9]/.test(ch) ? 556 : ch === ' ' ? 278 : /[.,:;'’]/.test(ch) ? 278 : /[ilIjtf!|]/.test(ch) ? 260 : /[mwMW]/.test(ch) ? 860 : /[A-Z]/.test(ch) ? 690 : 556; } return w * size / 1000 * (bold ? 1.06 : 1); }
+class Pdf {
+  constructor(){ this.pages = []; this.add(); }
+  add(){ this.cur = []; this.pages.push(this.cur); return this; }
+  text(x, y, s, o = {}){ const size = o.size || 10, f = o.bold ? 'F2' : 'F1'; let xx = x; if (o.align === 'right') xx = x - textW(s, size, o.bold); if (o.align === 'center') xx = x - textW(s, size, o.bold) / 2;
+    const col = o.color || [0.07,0.07,0.08]; this.cur.push(`${col.join(' ')} rg BT /${f} ${size} Tf ${xx.toFixed(1)} ${(842 - y).toFixed(1)} Td (${pdfStr(s)}) Tj ET`); return this; }
+  rect(x, y, w, h, rgb){ this.cur.push(`${rgb.join(' ')} rg ${x} ${842 - y - h} ${w} ${h} re f`); return this; }
+  line(x1, y1, x2, y2, rgb = [0.8,0.8,0.82], w = 0.6){ this.cur.push(`${rgb.join(' ')} RG ${w} w ${x1} ${842 - y1} m ${x2} ${842 - y2} l S`); return this; }
+  wrap(x, y, s, maxW, o = {}){ const size = o.size || 10, words = String(s).split(/\s+/); let line = '', yy = y;
+    words.forEach(wd => { const t = line ? line + ' ' + wd : wd; if (textW(t, size, o.bold) > maxW && line){ this.text(x, yy, line, o); yy += size * 1.4; line = wd; } else line = t; });
+    if (line){ this.text(x, yy, line, o); yy += size * 1.4; } return yy; }
+  blob(){
+    const objs = []; const add = s => { objs.push(s); return objs.length; };
+    const catalog = add(''), pagesId = add(''), f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'), f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    const kids = this.pages.map(ops => { const st = ops.join('\n'); const c = add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`); return add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`); });
+    objs[catalog-1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`; objs[pagesId-1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
+    let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'; const offs = [];
+    objs.forEach((o, i) => { offs.push(out.length); out += `${i+1} 0 obj\n${o}\nendobj\n`; });
+    const xref = out.length; out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10,'0') + ' 00000 n \n').join('');
+    out += `trailer\n<< /Size ${objs.length + 1} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    const bytes = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+    return new Blob([bytes], { type:'application/pdf' });
+  }
+}
+
+async function saveFile(filename, blob){
+  try {
+    if (inFrame && window.claude && typeof window.claude.use === 'function'){
+      const dl = await window.claude.use('downloads');
+      if (dl){ await dl.save({ filename, data: blob }); toast('File pronto: ' + filename); return; }
+    }
+  } catch(e){ if (e && e.code === 'declined') return; if (e && e.code && e.code !== 'unavailable'){ toast('Download non riuscito (' + e.code + ')', true); return; } }
+  try {
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000); toast('Scaricato: ' + filename);
+  } catch(e){ toast('Download non disponibile in questa vista', true); }
+}
+const fileDate = () => today().replace(/-/g, '');
+const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+
+/* --- tabelle --- */
+const METHOD_LABEL = { twint:'TWINT', applepay:'Apple Pay', googlepay:'Google Pay', qr:'Bonifico (QR-fattura)', voucher:'Voucher', cash:'In sede', card:'Carta', postfinance:'PostFinance Pay' };
+function payLabel(p){ return p.kind === 'penalty' ? 'Penalità assenza ' + (p.reason || '') : p.rate ? `${planName(p.plan)} – rata ${p.rate}/${p.rates}` : planName(p.plan); }
+function rowsResults(ids){ return [['Data','Atleta','WOD','Tipo','Categoria','Risultato','Note'], ...DB.results.filter(r => ids.includes(r.userId)).sort((a,b) => b.date.localeCompare(a.date)).map(r => [r.date, userById(r.userId)?.name, DB.wods[r.date]?.title || '', WOD_TYPES[DB.wods[r.date]?.type] || '', r.div, r.display, r.notes || ''])]; }
+function rowsLifts(ids){ return [['Data','Atleta','Esercizio','Ripetizioni','Kg'], ...DB.lifts.filter(l => ids.includes(l.userId)).sort((a,b) => b.date.localeCompare(a.date)).map(l => [l.date, userById(l.userId)?.name, l.lift, l.rm + 'RM', l.kg])]; }
+function rowsPR(ids){ const out = [['Atleta','Esercizio','Ripetizioni','Massimale (kg)','Data']]; ids.forEach(id => LIFTS.forEach(l => [1,3,5].forEach(rm => { const x = DB.lifts.filter(q => q.userId === id && q.lift === l && q.rm === rm); if (x.length){ const b = x.reduce((a,c) => c.kg > a.kg ? c : a); out.push([userById(id).name, l, rm + 'RM', b.kg, b.date]); } }))); return out; }
+function rowsBench(ids){ return [['Data','Atleta','Benchmark','Categoria','Risultato'], ...DB.bench.filter(b => ids.includes(b.userId)).sort((a,b) => b.date.localeCompare(a.date)).map(b => [b.date, userById(b.userId)?.name, b.name, b.div, b.display])]; }
+function rowsPayments(ids){ return [['N. fattura','Data','Atleta','Email','Voce','Metodo','Importo CHF','Stato','Voucher','Riferimento'], ...DB.payments.filter(p => !ids || ids.includes(p.userId)).map(p => [p.no || '', iso(new Date(p.ts)), userById(p.userId)?.name, userById(p.userId)?.email, payLabel(p), METHOD_LABEL[p.method] || p.method, p.amount, p.status === 'paid' ? 'Pagato' : 'In attesa', p.voucher || '', p.ref || ''])]; }
+function exportOwner(kind){
+  const all = DB.users.map(u => u.id), athletes = DB.users.filter(u => u.role === 'athlete').map(u => u.id);
+  const S = {
+    iscritti: () => ({ name:'Iscritti', rows:[['Nome','Email','Ruolo','Esperienza','Abbonamento','Stato','Valido fino al','Ingressi rimasti','Rate scadute','Penalità aperte CHF','Prossima prenotazione bloccata fino'], ...DB.users.map(u => { const st = subState(u); return [u.name, u.email, ({athlete:'Atleta',coach:'Coach',owner:'Proprietaria'})[u.role], u.firstTimer ? 'Prima volta' : 'Atleta', u.sub ? planName(u.sub.plan) : '', st.text, u.sub?.until || '', u.sub?.kind === 'entries' ? u.sub.entries : '', overdueRates(u).length, openCharges(u).reduce((a,c) => a + c.amount, 0), u.blockedUntil ? new Date(u.blockedUntil).toLocaleString('it-CH') : '']; })] }),
+    presenze: () => { const rows = [['Data','Ora','Classe','Durata (min)','Atleta','Stato','Presenza','Prova gratuita']];
+      const ids = new Set([...Object.keys(DB.bookings), ...Object.keys(DB.waitlist)]);
+      [...ids].sort().forEach(id => { const s = findSession(id); if (!s) return; s.booked.forEach(x => rows.push([s.date, s.time, s.type, s.dur, userById(x)?.name, 'Iscritto', ({present:'Presente',absent:'Assente'})[(DB.attendance[id]||{})[x]] || '', (DB.trials[id]||[]).includes(x) ? 'Sì' : ''])); s.waiting.forEach((x,i) => rows.push([s.date, s.time, s.type, s.dur, userById(x)?.name, `Lista d'attesa ${i+1}°`, '', ''])); });
+      return { name:'Prenotazioni e presenze', rows }; },
+    pagamenti: () => ({ name:'Pagamenti', rows: rowsPayments() }),
+    rate: () => ({ name:'Rate', rows:[['Atleta','Abbonamento','Rata','Importo CHF','Scadenza','Stato'], ...DB.users.flatMap(u => (u.installments?.schedule || []).map(r => [u.name, planName(u.installments.plan), `${r.n}/${u.installments.schedule.length}`, u.installments.amount, r.due, rateStatus(r)]))] }),
+    penalita: () => ({ name:'Penalità', rows:[['Data','Atleta','Motivo','Importo CHF','Stato'], ...DB.charges.map(c => [iso(new Date(c.ts)), userById(c.userId)?.name, c.reason, c.amount, c.paid ? 'Pagata' : c.waived ? 'Annullata' : 'Da pagare'])] }),
+    risultati: () => ({ name:'Risultati WOD', rows: rowsResults(all) }),
+    massimali: () => ({ name:'Massimali', rows: rowsPR(all) }),
+    storico: () => ({ name:'Storico sollevamenti', rows: rowsLifts(all) }),
+    benchmark: () => ({ name:'Benchmark', rows: rowsBench(all) }),
+    cassamalati: () => ({ name:'Cassa malati', rows:[['Membro','Email','Abbonamento','Valido dal','Valido fino al','Importo pagato CHF','Data pagamento','N. fattura'], ...DB.payments.filter(p => p.status === 'paid' && p.amount > 0 && p.kind !== 'penalty' && (!p.rate || p.rate === 1) && PLANS.some(x => x.id === p.plan)).map(p => { const u = userById(p.userId); return [u?.name, u?.email, planName(p.plan), p.periodFrom || '', p.periodTo || '', paidForPlan(u, p), iso(new Date(p.paidTs || p.ts)), p.no || '']; })] }),
+    voucher: () => ({ name:'Voucher', rows:[['Codice','Tipo','Valore','Utilizzi','Massimo','Scadenza','Attivo','Nota','Usato da'], ...DB.vouchers.map(v => [v.code, VKIND[v.kind], v.value, v.uses.length, v.maxUses || '', v.expires || '', v.active ? 'Sì' : 'No', v.note || '', v.uses.map(x => userById(x.userId)?.name).join(', ')])] }),
+  };
+  const sheets = kind === 'tutto' ? Object.values(S).map(f => f()) : [S[kind]()];
+  saveFile(`CrossFit_Locarno_${kind}_${fileDate()}.xlsx`, makeXlsx(sheets));
+}
+function exportMine(){ const u = me(); saveFile(`CF_Locarno_${slug(u.name)}_risultati_${fileDate()}.xlsx`, makeXlsx([{ name:'Risultati WOD', rows: rowsResults([u.id]) }, { name:'Massimali', rows: rowsPR([u.id]) }, { name:'Storico sollevamenti', rows: rowsLifts([u.id]) }, { name:'Benchmark', rows: rowsBench([u.id]) }])); }
+
+/* --- PDF: fattura e attestato --- */
+function pdfHeader(pdf, title){
+  const B = DB.settings.billing;
+  pdf.rect(0, 0, 595, 74, [0.05,0.05,0.06]).rect(40, 20, 34, 34, [0.89,0,0.17]).text(57, 42, 'CF', { size:14, bold:true, align:'center', color:[1,1,1] });
+  pdf.text(84, 36, B.name || 'CrossFit Locarno', { size:15, bold:true, color:[1,1,1] }).text(84, 52, B.address || '', { size:9, color:[0.75,0.75,0.78] });
+  pdf.text(555, 44, title, { size:13, bold:true, align:'right', color:[1,1,1] });
+}
+function pdfFooter(pdf){ const B = DB.settings.billing;
+  pdf.line(40, 790, 555, 790).text(40, 806, [B.name, B.address].filter(Boolean).join(' · '), { size:8, color:[0.4,0.4,0.45] })
+     .text(40, 818, [B.phone, B.email, B.iban ? 'IBAN ' + B.iban : '', B.vat ? 'IVA ' + B.vat : ''].filter(Boolean).join(' · '), { size:8, color:[0.4,0.4,0.45] }); }
+function periodOf(p){ if (p.kind === 'penalty') return ''; if (p.periodFrom) return `${fmtShort(p.periodFrom)} – ${fmtShort(p.periodTo)}`; return ''; }
+function invoicePdf(payId){
+  const p = DB.payments.find(x => x.id === payId), u = userById(p.userId), B = DB.settings.billing, pdf = new Pdf();
+  pdfHeader(pdf, p.status === 'paid' ? 'RICEVUTA' : 'FATTURA');
+  pdf.text(40, 112, 'Intestata a', { size:8, color:[0.45,0.45,0.5] }).text(40, 128, u.name, { size:12, bold:true }).text(40, 143, u.email, { size:10 });
+  [['Numero', p.no || '—'], ['Data', new Date(p.ts).toLocaleDateString('it-CH')], ['Stato', p.status === 'paid' ? 'Pagata' : 'Da pagare']].forEach(([k,v],i) => { pdf.text(400, 112 + i*16, k, { size:9, color:[0.45,0.45,0.5] }).text(555, 112 + i*16, v, { size:10, bold:true, align:'right' }); });
+  let y = 190; pdf.rect(40, y, 515, 24, [0.95,0.95,0.96]).text(50, y + 16, 'Descrizione', { size:9, bold:true }).text(360, y + 16, 'Periodo', { size:9, bold:true }).text(545, y + 16, 'Importo CHF', { size:9, bold:true, align:'right' });
+  y += 44; pdf.text(50, y, payLabel(p), { size:11 }).text(360, y, periodOf(p), { size:10 }).text(545, y, p.amount.toFixed(2), { size:11, align:'right' });
+  if (p.voucher){ y += 16; pdf.text(50, y, 'Voucher applicato: ' + p.voucher, { size:9, color:[0.45,0.45,0.5] }); }
+  y += 16; pdf.line(40, y, 555, y); y += 26;
+  pdf.text(400, y, 'Totale', { size:12, bold:true }).text(545, y, 'CHF ' + p.amount.toFixed(2), { size:12, bold:true, align:'right' });
+  y += 40; pdf.text(40, y, p.status === 'paid' ? `Pagato il ${new Date(p.paidTs || p.ts).toLocaleDateString('it-CH')} con ${METHOD_LABEL[p.method] || p.method}.` : `Da pagare con bonifico, riferimento ${p.ref}.`, { size:10 });
+  if (!B.vat){ y += 16; pdf.text(40, y, "Indicazione IVA: da completare nelle impostazioni del box.", { size:8, color:[0.6,0.6,0.62] }); }
+  y += 30; pdf.wrap(40, y, 'Documento generato dall\'app membri di CrossFit Locarno. Versione dimostrativa: dati e pagamenti simulati.', 515, { size:8, color:[0.5,0.5,0.55] });
+  pdfFooter(pdf);
+  saveFile(`Fattura_${(p.no || p.ref).replace(/[^A-Za-z0-9-]/g,'_')}.pdf`, pdf.blob());
+}
+function certificatePdf(payId){
+  const p = DB.payments.find(x => x.id === payId), u = userById(p.userId), B = DB.settings.billing, pdf = new Pdf();
+  pdfHeader(pdf, 'ATTESTATO');
+  let y = 116; pdf.text(40, y, 'Conferma di abbonamento per la cassa malati', { size:16, bold:true }); y += 18;
+  pdf.text(40, y, 'Contributo dell\'assicurazione complementare per attività fisica', { size:10, color:[0.4,0.4,0.45] }); y += 34;
+  const rows = [['Membro', u.name], ['Email', u.email], ['Abbonamento', planName(p.plan) + (p.rate ? ` (pagamento a rate, ${p.rates} rate)` : '')], ['Validità', periodOf(p) || '—'], ['Importo pagato', 'CHF ' + paidForPlan(u, p).toFixed(2)], ['Data di pagamento', new Date(p.paidTs || p.ts).toLocaleDateString('it-CH')],
+    ['Centro', B.name || 'CrossFit Locarno'], ['Indirizzo', B.address || ''], ['Marchio di qualità', B.qualicert ? 'Qualicert n. ' + B.qualicert : 'Qualicert – numero da inserire'], ['Numero RCC', B.rcc || 'da inserire'], ['Numero GLN', B.gln || 'da inserire']];
+  rows.forEach(([k,v]) => { pdf.text(40, y, k, { size:9, color:[0.45,0.45,0.5] }).text(190, y, v, { size:11, bold: k === 'Membro' || k === 'Importo pagato' }); y += 22; });
+  y += 14; y = pdf.wrap(40, y, 'Confermiamo che la persona indicata è iscritta al nostro centro con l\'abbonamento e nel periodo sopra riportati e che l\'importo indicato è stato interamente pagato.', 515, { size:10 });
+  y += 40; pdf.line(40, y, 240, y); pdf.text(40, y + 14, 'Luogo, data, timbro e firma', { size:8, color:[0.45,0.45,0.5] });
+  pdf.text(330, y - 6, 'Locarno, ' + new Date().toLocaleDateString('it-CH'), { size:10 });
+  y += 46; pdf.rect(40, y, 515, 58, [1,0.96,0.88]);
+  pdf.wrap(52, y + 18, 'Dal 1° gennaio 2027 le casse malati chiedono le conferme di abbonamento secondo la tariffa 595 (formulario XML 5.0, con numeri RCC e GLN). Questo attestato vale per gli abbonamenti fino al 31.12.2026. Versione dimostrativa.', 490, { size:8.5, color:[0.45,0.3,0] });
+  pdfFooter(pdf);
+  saveFile(`Attestato_cassa_malati_${slug(u.name)}_${(p.periodFrom || today()).slice(0,4)}.pdf`, pdf.blob());
+}
+function paidForPlan(u, p){ if (!p.rate) return p.amount; return DB.payments.filter(x => x.userId === u.id && x.planGroup === p.planGroup && x.status === 'paid').reduce((a,c) => a + c.amount, 0); }
+
+/* Generatore QR (byte, correzione M, versioni 1–10), basato sull'algoritmo di riferimento di Nayuki. */
+const QR = (() => {
+  const ECC = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const rawMods = v => { let r = (16 * v + 128) * v + 64; if (v >= 2){ const na = Math.floor(v / 7) + 2; r -= (25 * na - 10) * na - 55; if (v >= 7) r -= 36; } return r; };
+  const dataCw = v => Math.floor(rawMods(v) / 8) - ECC[v] * BLK[v];
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--){ z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 255; };
+  const divisor = d => { const r = new Array(d).fill(0); r[d - 1] = 1; let root = 1; for (let i = 0; i < d; i++){ for (let j = 0; j < d; j++){ r[j] = mul(r[j], root); if (j + 1 < d) r[j] ^= r[j + 1]; } root = mul(root, 2); } return r; };
+  const remainder = (data, div) => { const r = div.map(() => 0); data.forEach(b => { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); }); return r; };
+  const alignPos = v => { if (v === 1) return []; const n = Math.floor(v / 7) + 2, size = v * 4 + 17, step = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2; const r = [6]; for (let p = size - 7; r.length < n; p -= step) r.splice(1, 0, p); return r; };
+  const MASKS = [(x,y) => (x + y) % 2 === 0, (x,y) => y % 2 === 0, (x,y) => x % 3 === 0, (x,y) => (x + y) % 3 === 0, (x,y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x,y) => x * y % 2 + x * y % 3 === 0, (x,y) => (x * y % 2 + x * y % 3) % 2 === 0, (x,y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  function encode(text){
+    const bytes = [...new TextEncoder().encode(text)];
+    let v = 1; for (; v <= 10; v++) if (4 + (v < 10 ? 8 : 16) + bytes.length * 8 <= dataCw(v) * 8) break;
+    if (v > 10) throw new Error('Testo troppo lungo per il QR');
+    const bb = [], app = (val, n) => { for (let i = n - 1; i >= 0; i--) bb.push((val >>> i) & 1); };
+    app(4, 4); app(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => app(b, 8));
+    const cap = dataCw(v) * 8; app(0, Math.min(4, cap - bb.length)); app(0, (8 - bb.length % 8) % 8);
+    for (let pad = 0xEC; bb.length < cap; pad ^= 0xEC ^ 0x11) app(pad, 8);
+    const data = []; for (let i = 0; i < bb.length; i += 8){ let x = 0; for (let j = 0; j < 8; j++) x = (x << 1) | bb[i + j]; data.push(x); }
+    const nb = BLK[v], el = ECC[v], raw = Math.floor(rawMods(v) / 8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), div = divisor(el), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++){ const dat = data.slice(k, k + shortLen - el + (i < nShort ? 0 : 1)); k += dat.length; const ecc = remainder(dat, div); if (i < nShort) dat.push(0); blocks.push(dat.concat(ecc)); }
+    const all = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - el || j >= nShort) all.push(b[i]); });
+    const size = v * 4 + 17, m = [...Array(size)].map(() => Array(size).fill(false)), fn = [...Array(size)].map(() => Array(size).fill(false));
+    const set = (x, y, d) => { m[y][x] = d; fn[y][x] = true; };
+    for (let i = 0; i < size; i++){ set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    [[3,3],[size-4,3],[3,size-4]].forEach(([cx,cy]) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++){ const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy; if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4); } });
+    const ap = alignPos(v), na = ap.length;
+    for (let i = 0; i < na; i++) for (let j = 0; j < na; j++){ if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }
+    const drawFormat = mask => { const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); const bits = ((d << 10) | r) ^ 0x5412, bit = i => ((bits >>> i) & 1) !== 0;
+      for (let i = 0; i <= 5; i++) set(8, i, bit(i)); set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8)); for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i)); for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i)); set(8, size - 8, true); };
+    drawFormat(0);
+    if (v >= 7){ let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25); const bits = (v << 12) | r; for (let i = 0; i < 18; i++){ const b = ((bits >>> i) & 1) !== 0, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, b); set(c, a, b); } }
+    let bi = 0; for (let right = size - 1; right >= 1; right -= 2){ if (right === 6) right = 5; for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++){ const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert; if (!fn[y][x] && bi < all.length * 8){ m[y][x] = ((all[bi >>> 3] >>> (7 - (bi & 7))) & 1) !== 0; bi++; } } }
+    const mask = 2; for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && MASKS[mask](x, y)) m[y][x] = !m[y][x];
+    drawFormat(mask);
+    return m;
+  }
+  function svg(text, { px = 8, margin = 4, dark = '#000', light = '#fff' } = {}){
+    const m = encode(text), n = m.length, W = n + margin * 2; let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) d += `M${x + margin},${y + margin}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${W}" width="${W * px}" height="${W * px}" shape-rendering="crispEdges"><rect width="${W}" height="${W}" fill="${light}"/><path d="${d}" fill="${dark}"/></svg>`;
+  }
+  return { encode, svg };
+})();
+
+/* ---------- avvio ---------- */
+load();
+if ('serviceWorker' in navigator && !inFrame && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+setInterval(() => {
+  document.querySelectorAll('[data-exp]').forEach(el => { el.textContent = left(+el.dataset.exp - Date.now()); });
+  if (Object.values(DB.offers || {}).some(l => l.some(o => o.expires <= Date.now()))){ if (expireOffers() && !document.getElementById('modal')) render(); }
+}, 1000);
+window.addEventListener('hashchange', () => { UI.menu = false; closeModal(); render(); window.scrollTo(0,0); });
+document.addEventListener('click', e => { if (UI.menu && !e.target.closest('.menu') && !e.target.closest('.avatar')){ UI.menu = false; render(); } });
+render();
+</script>
+</body>
+</html>

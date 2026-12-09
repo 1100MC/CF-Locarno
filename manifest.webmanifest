@@ -1,0 +1,21 @@
+{
+  "name": "CrossFit Locarno – App membri",
+  "short_name": "CF Locarno",
+  "description": "Prenota le classi, segui il WOD, registra risultati e PR.",
+  "lang": "it",
+  "start_url": "./index.html#calendario",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0d0f",
+  "theme_color": "#0d0d0f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Prenota una classe", "url": "./index.html#calendario" },
+    { "name": "WOD di oggi", "url": "./index.html#wod" }
+  ]
+}
